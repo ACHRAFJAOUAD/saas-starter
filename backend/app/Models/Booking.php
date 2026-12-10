@@ -1,6 +1,7 @@
 <?php
 
 namespace App\Models;
+use App\Models\Concerns\BelongsToTenant;
 
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
@@ -9,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['tenant_id', 'resource_id', 'client_id', 'start_date', 'end_date', 'status', 'total_price', 'notes'])]
 class Booking extends Model
 {
+    use BelongsToTenant;
     protected function casts(): array
     {
         return [
