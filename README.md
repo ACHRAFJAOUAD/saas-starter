@@ -5,7 +5,7 @@
 
 A multi-tenant booking management API for small businesses (car rental, bike tours, meeting rooms). Each agency gets a private workspace with its own users, resources, clients and bookings, all in one shared database.
 
-Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)**.
+Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)** on the backend, and **Next.js 16** (App Router) with **TypeScript** on the frontend.
 
 > Live demo: _coming soon_
 
@@ -116,20 +116,47 @@ curl -s http://localhost/api/resources \
 
 Log in as `admin@sahara.test` and you will see a completely different set of resources.
 
+### Frontend
+
+The Next.js app reads two variables from `frontend/.env.local`:
+
+```bash
+LARAVEL_API_URL=http://localhost/api
+SESSION_SECRET=<base64 key>   # generate with: openssl rand -base64 32
+```
+
+Then:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+The app runs at `http://localhost:3000` — log in with any demo account above.
+
 ## Tests
 
 ```bash
+# Backend
 ./vendor/bin/sail artisan test
+
+# Frontend
+cd frontend
+npx tsc --noEmit
+npm run build
 ```
 
-Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, booking overlap, adjacent bookings, cancelled bookings, and cross-tenant booking attempts.
+Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, booking overlap, adjacent bookings, cancelled bookings, cross-tenant booking attempts, and the tenant-scoped dashboard statistics.
 
 ## Roadmap
 
-- [ ] Next.js frontend with FR / AR (RTL) / EN
+- [x] Next.js frontend with authentication and dashboard
+- [ ] Frontend modules: resources, clients and bookings
+- [ ] Booking calendar view
+- [ ] FR / AR (RTL) / EN localization
 - [ ] Live deployment (Render, Neon, Vercel)
 - [ ] OpenAPI docs
-- [ ] Dashboard and calendar view
 
 ## Author
 
