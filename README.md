@@ -1,1 +1,136 @@
-# saas-starter
+
+# SaaS Booking Starter
+
+![CI](https://github.com/ACHRAFJAOUAD/saas-starter/actions/workflows/ci.yml/badge.svg)
+
+A multi-tenant booking management API for small businesses (car rental, bike tours, meeting rooms). Each agency gets a private workspace with its own users, resources, clients and bookings, all in one shared database.
+
+Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)**.
+
+> Live demo: _coming soon_
+
+## Features
+
+- **Multi-tenancy** with a single database: a global scope filters every query by the logged-in user's `tenant_id`, so one agency can never read or change another agency's data
+- **Role-based access**: `admin`, `manager` and `staff`, enforced by middleware
+- **Booking engine** with overlap detection, row locking against race conditions, and server-side price calculation
+- **Token authentication** with Laravel Sanctum
+- **Tested**: 14 automated tests on PostgreSQL, run by GitHub Actions on every push
+
+## Architecture
+
+```mermaid
+flowchart LR
+    Client[Client app] -->|Bearer token| API[Laravel API]
+    API --> MW{Middleware}
+    MW -->|auth:sanctum| Auth[Identify user and tenant]
+    MW -->|role check| Roles[admin / manager / staff]
+    Auth --> Ctrl[Controllers]
+    Roles --> Ctrl
+    Ctrl --> Model[Eloquent models + TenantScope]
+    Model --> DB[(PostgreSQL)]
+```
+
+**How tenant isolation works**
+
+1. The user logs in and receives a token.
+2. Each request is authenticated, and the user carries a `tenant_id`.
+3. The `BelongsToTenant` trait adds `WHERE tenant_id = ?` to every query on tenant models and fills `tenant_id` on create.
+4. Validation rules (`exists`) are tenant-limited too, so a user can't attach a booking to another agency's resource.
+
+## Data model
+
+```mermaid
+erDiagram
+    TENANT ||--o{ USER : has
+    TENANT ||--o{ RESOURCE : owns
+    TENANT ||--o{ CLIENT : owns
+    TENANT ||--o{ BOOKING : owns
+    RESOURCE ||--o{ BOOKING : booked_in
+    CLIENT ||--o{ BOOKING : makes
+```
+
+## Roles
+
+| Action                                 | Admin | Manager | Staff |
+| -------------------------------------- | ----- | ------- | ----- |
+| View resources, clients, bookings      | yes   | yes     | yes   |
+| Create clients and bookings            | yes   | yes     | yes   |
+| Create, edit, delete resources         | yes   | yes     | no    |
+| Edit or delete clients                 | yes   | yes     | no    |
+| Change booking status, delete bookings | yes   | yes     | no    |
+
+## API
+
+| Method            | Endpoint                      | Access         |
+| ----------------- | ----------------------------- | -------------- |
+| POST              | `/api/login`                | public         |
+| POST              | `/api/logout`               | authenticated  |
+| GET               | `/api/me`                   | authenticated  |
+| GET               | `/api/resources`            | authenticated  |
+| POST, PUT, DELETE | `/api/resources`            | admin, manager |
+| GET, POST         | `/api/clients`              | authenticated  |
+| PUT, DELETE       | `/api/clients/{id}`         | admin, manager |
+| GET, POST         | `/api/bookings`             | authenticated  |
+| PATCH             | `/api/bookings/{id}/status` | admin, manager |
+| DELETE            | `/api/bookings/{id}`        | admin, manager |
+
+## Run locally
+
+Requires Docker.
+
+```bash
+git clone https://github.com/ACHRAFJAOUAD/saas-starter.git
+cd saas-starter/backend
+cp .env.example .env
+
+# Install dependencies without a local PHP
+docker run --rm -v "$(pwd):/app" -w /app composer:latest composer install --ignore-platform-reqs
+
+./vendor/bin/sail up -d
+./vendor/bin/sail artisan key:generate
+./vendor/bin/sail artisan migrate:fresh --seed
+```
+
+The API runs at `http://localhost`.
+
+### Demo accounts
+
+Password for all accounts: `password`
+
+| Agency            | Admin             | Manager             | Staff             |
+| ----------------- | ----------------- | ------------------- | ----------------- |
+| Atlas Car Rental  | admin@atlas.test  | manager@atlas.test  | staff@atlas.test  |
+| Sahara Bike Tours | admin@sahara.test | manager@sahara.test | staff@sahara.test |
+
+### Try it
+
+```bash
+TOKEN=$(curl -s -X POST http://localhost/api/login \
+  -H "Accept: application/json" -H "Content-Type: application/json" \
+  -d '{"email":"admin@atlas.test","password":"password"}' | grep -o '"token":"[^"]*"' | cut -d'"' -f4)
+
+curl -s http://localhost/api/resources \
+  -H "Accept: application/json" -H "Authorization: Bearer $TOKEN"
+```
+
+Log in as `admin@sahara.test` and you will see a completely different set of resources.
+
+## Tests
+
+```bash
+./vendor/bin/sail artisan test
+```
+
+Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, booking overlap, adjacent bookings, cancelled bookings, and cross-tenant booking attempts.
+
+## Roadmap
+
+- [ ] Next.js frontend with FR / AR (RTL) / EN
+- [ ] Live deployment (Render, Neon, Vercel)
+- [ ] OpenAPI docs
+- [ ] Dashboard and calendar view
+
+## Author
+
+Jawad Achraf - [Portfolio](https://jawad-achraf.vercel.app/en)
