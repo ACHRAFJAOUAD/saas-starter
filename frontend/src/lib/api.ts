@@ -8,13 +8,17 @@ import "server-only";
  * the browser, so this module is guarded with `server-only`.
  */
 
+export type ValidationErrors = Record<string, string[]>;
+
 export class ApiError extends Error {
   readonly status: number;
+  readonly errors?: ValidationErrors;
 
-  constructor(message: string, status: number) {
+  constructor(message: string, status: number, errors?: ValidationErrors) {
     super(message);
     this.name = "ApiError";
     this.status = status;
+    this.errors = errors;
   }
 }
 
@@ -50,12 +54,14 @@ export async function apiFetch<T>(
   });
 
   const result = (await response.json().catch(() => null)) as
-    (T & { message?: string }) | null;
+    | (T & { message?: string; errors?: ValidationErrors })
+    | null;
 
   if (!response.ok) {
     throw new ApiError(
       result?.message ?? "The request to the API failed.",
       response.status,
+      result?.errors,
     );
   }
 

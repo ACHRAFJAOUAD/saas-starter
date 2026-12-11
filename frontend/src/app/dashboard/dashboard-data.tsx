@@ -1,10 +1,11 @@
 import type { ReactElement } from "react";
+import Link from "next/link";
 import { redirect } from "next/navigation";
 
+import StatusBadge from "@/components/status-badge";
 import { ApiError } from "@/lib/api";
 import {
   getDashboardSummary,
-  type BookingStatus,
   type DashboardBooking,
   type DashboardSummary,
 } from "@/lib/dashboard";
@@ -22,23 +23,6 @@ function formatDate(value: string): string {
   }
 
   return `${day}/${month}/${year}`;
-}
-
-const statusStyles: Record<BookingStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-700",
-  confirmed: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  cancelled: "border-red-200 bg-red-50 text-red-700",
-  completed: "border-slate-200 bg-slate-100 text-slate-600",
-};
-
-function StatusBadge({ status }: { status: BookingStatus }) {
-  return (
-    <span
-      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${statusStyles[status]}`}
-    >
-      {status}
-    </span>
-  );
 }
 
 type IconProps = { className?: string };
@@ -256,10 +240,14 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
   );
 }
 
-const quickActions = [
-  { label: "New booking", icon: CalendarIcon },
-  { label: "Add client", icon: UsersIcon },
-  { label: "Add resource", icon: BoxIcon },
+const quickActions: {
+  label: string;
+  icon: (props: IconProps) => ReactElement;
+  href: string | null;
+}[] = [
+  { label: "New booking", icon: CalendarIcon, href: "/bookings" },
+  { label: "Add client", icon: UsersIcon, href: null },
+  { label: "Add resource", icon: BoxIcon, href: null },
 ];
 
 export default async function DashboardData({
@@ -347,18 +335,29 @@ export default async function DashboardData({
           </h2>
         </div>
         <div className="flex flex-wrap gap-3">
-          {quickActions.map((action) => (
-            <button
-              key={action.label}
-              type="button"
-              disabled
-              title="Coming soon"
-              className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-500 transition disabled:cursor-not-allowed"
-            >
-              <action.icon className="h-4 w-4" />
-              {action.label}
-            </button>
-          ))}
+          {quickActions.map((action) =>
+            action.href ? (
+              <Link
+                key={action.label}
+                href={action.href}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+              >
+                <action.icon className="h-4 w-4" />
+                {action.label}
+              </Link>
+            ) : (
+              <button
+                key={action.label}
+                type="button"
+                disabled
+                title="Coming soon"
+                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-500 transition disabled:cursor-not-allowed"
+              >
+                <action.icon className="h-4 w-4" />
+                {action.label}
+              </button>
+            ),
+          )}
         </div>
       </section>
 

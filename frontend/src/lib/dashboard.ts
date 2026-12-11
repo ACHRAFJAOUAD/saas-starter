@@ -1,6 +1,9 @@
 import "server-only";
 
 import { apiFetch } from "@/lib/api";
+import type { BookingStatus } from "@/lib/bookings";
+
+export type { BookingStatus };
 
 export type TenantInfo = {
   id: number | string;
@@ -8,8 +11,6 @@ export type TenantInfo = {
   slug: string;
   locale: string;
 };
-
-export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
 
 export type DashboardBooking = {
   id: number;

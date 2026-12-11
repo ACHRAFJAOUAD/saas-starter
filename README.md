@@ -15,6 +15,8 @@ Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)** on 
 - **Role-based access**: `admin`, `manager` and `staff`, enforced by middleware
 - **Booking engine** with overlap detection, row locking against race conditions, and server-side price calculation
 - **Token authentication** with Laravel Sanctum
+- **Business web app**: a Next.js (App Router) dashboard and bookings UI. The Sanctum token is kept in an encrypted, HttpOnly session cookie and used only inside a `server-only` client, so it is never exposed to browser JavaScript
+- **Bookings UI**: create a booking with clear overlap feedback, change its status, and delete it — with role-gated controls and toast notifications
 - **Tested**: 14 automated tests on PostgreSQL, run by GitHub Actions on every push
 
 ## Architecture
@@ -135,6 +137,14 @@ npm run dev
 
 The app runs at `http://localhost:3000` — log in with any demo account above.
 
+Pages shipped so far:
+
+- `/login` — email/password sign-in with one-click demo accounts
+- `/dashboard` — tenant-scoped statistics plus recent and upcoming bookings, with shimmer skeletons and an error boundary
+- `/bookings` — create a booking (overlap errors shown inline), change a status, and delete a row (admin/manager only)
+
+User feedback uses `react-toastify`, mounted once in the root layout; success toasts auto-dismiss and clicking anywhere on the screen dismisses them.
+
 ## Tests
 
 ```bash
@@ -151,8 +161,16 @@ Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, 
 
 ## Roadmap
 
-- [x] Next.js frontend with authentication and dashboard
-- [ ] Frontend modules: resources, clients and bookings
+### Done
+
+- [x] Laravel API: multi-tenancy, roles, booking engine and dashboard statistics
+- [x] Next.js frontend with authentication and a tenant-scoped dashboard
+- [x] Bookings module on the frontend: create (with clear overlap errors), change status and delete, role-gated with toast feedback
+- [x] Secure session handling: the Sanctum token lives in an encrypted, HttpOnly cookie behind a `server-only` API client
+
+### Next
+
+- [ ] Resources and clients modules (CRUD with role gating)
 - [ ] Booking calendar view
 - [ ] FR / AR (RTL) / EN localization
 - [ ] Live deployment (Render, Neon, Vercel)
