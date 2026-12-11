@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import type { BookingStatus } from "@/lib/bookings";
 
 const statusStyles: Record<BookingStatus, string> = {
@@ -8,11 +10,13 @@ const statusStyles: Record<BookingStatus, string> = {
 };
 
 export default function StatusBadge({ status }: { status: BookingStatus }) {
+  const t = useTranslations("Status");
+
   return (
     <span
-      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium capitalize ${statusStyles[status]}`}
+      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[status]}`}
     >
-      {status}
+      {t(status)}
     </span>
   );
 }

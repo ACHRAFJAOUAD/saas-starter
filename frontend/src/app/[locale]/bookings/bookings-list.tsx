@@ -1,3 +1,5 @@
+import { useTranslations } from "next-intl";
+
 import StatusBadge from "@/components/status-badge";
 import type { BookingRecord } from "@/lib/bookings";
 import BookingRowActions from "./booking-row-actions";
@@ -24,11 +26,12 @@ export default function BookingsList({
   bookings: BookingRecord[];
   canManage: boolean;
 }) {
+  const t = useTranslations("Bookings");
+  const c = useTranslations("Common");
+
   if (bookings.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-slate-500">
-        No bookings yet. Create the first one using the form.
-      </p>
+      <p className="py-10 text-center text-sm text-slate-500">{t("empty")}</p>
     );
   }
 
@@ -37,13 +40,13 @@ export default function BookingsList({
       <table className="w-full min-w-[640px] border-collapse text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-            <th className="px-3 py-2 font-medium">Client</th>
-            <th className="px-3 py-2 font-medium">Resource</th>
-            <th className="px-3 py-2 font-medium">Dates</th>
+            <th className="px-3 py-2 font-medium">{c("client")}</th>
+            <th className="px-3 py-2 font-medium">{c("resource")}</th>
+            <th className="px-3 py-2 font-medium">{c("dates")}</th>
             <th className="px-3 py-2 font-medium">
-              {canManage ? "Status / Actions" : "Status"}
+              {canManage ? t("statusActions") : c("status")}
             </th>
-            <th className="px-3 py-2 text-right font-medium">Amount</th>
+            <th className="px-3 py-2 text-right font-medium">{c("amount")}</th>
           </tr>
         </thead>
         <tbody>

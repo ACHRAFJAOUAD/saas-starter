@@ -1,4 +1,7 @@
+import { useTranslations } from "next-intl";
+
 import AppNav from "./app-nav";
+import LocaleSwitcher from "./locale-switcher";
 import LogoutButton from "./logout-button";
 
 type AppHeaderProps = {
@@ -8,6 +11,8 @@ type AppHeaderProps = {
 };
 
 export default function AppHeader({ name, email, role }: AppHeaderProps) {
+  const t = useTranslations("Common");
+
   return (
     <header className="border-b border-slate-200 bg-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-4">
@@ -18,9 +23,9 @@ export default function AppHeader({ name, email, role }: AppHeaderProps) {
             </div>
             <div>
               <p className="text-sm font-semibold text-slate-900">
-                SaaS Booking
+                {t("appName")}
               </p>
-              <p className="text-xs text-slate-500">Booking management</p>
+              <p className="text-xs text-slate-500">{t("appTagline")}</p>
             </div>
           </div>
 
@@ -37,6 +42,7 @@ export default function AppHeader({ name, email, role }: AppHeaderProps) {
             {role}
           </span>
 
+          <LocaleSwitcher />
           <LogoutButton />
         </div>
       </div>

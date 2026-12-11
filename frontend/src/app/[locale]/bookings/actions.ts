@@ -2,8 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
+import { hasLocale } from "next-intl";
+import { getTranslations } from "next-intl/server";
 
-import { ApiError, type ValidationErrors } from "@/lib/api";
+import { routing } from "@/i18n/routing";
+import { ApiError } from "@/lib/api";
 import {
   createBooking,
   deleteBooking,
@@ -11,6 +14,7 @@ import {
   type BookingStatus,
 } from "@/lib/bookings";
 import { getSession } from "@/lib/session";
+import { firstFieldErrors } from "@/lib/validation";
 import type { BookingFormState } from "./booking-form-state";
 
 export type BookingActionResult = {
@@ -25,22 +29,19 @@ const BOOKING_STATUSES: BookingStatus[] = [
   "completed",
 ];
 
-function firstError(
-  errors: ValidationErrors | undefined,
-): Record<string, string> {
-  if (!errors) {
-    return {};
-  }
+function resolveLocale(value: unknown): string {
+  return typeof value === "string" && hasLocale(routing.locales, value)
+    ? value
+    : routing.defaultLocale;
+}
 
-  const fieldErrors: Record<string, string> = {};
+function loginPath(locale: string): string {
+  return `/${locale}/login`;
+}
 
-  for (const [field, messages] of Object.entries(errors)) {
-    if (Array.isArray(messages) && messages.length > 0) {
-      fieldErrors[field] = messages[0];
-    }
-  }
-
-  return fieldErrors;
+function revalidateBookingViews(locale: string): void {
+  revalidatePath(`/${locale}/bookings`);
+  revalidatePath(`/${locale}/dashboard`);
 }
 
 export async function createBookingAction(
@@ -49,9 +50,14 @@ export async function createBookingAction(
 ): Promise<BookingFormState> {
   const session = await getSession();
 
+  const locale = resolveLocale(formData.get("locale"));
+
   if (!session) {
-    redirect("/login");
+    redirect(loginPath(locale));
   }
+
+  const t = await getTranslations({ locale, namespace: "Validation" });
+  const n = await getTranslations({ locale, namespace: "Notifications" });
 
   const resourceId = Number(formData.get("resource_id"));
   const clientId = Number(formData.get("client_id"));
@@ -62,29 +68,29 @@ export async function createBookingAction(
   const fieldErrors: Record<string, string> = {};
 
   if (!resourceId) {
-    fieldErrors.resource_id = "Please choose a resource.";
+    fieldErrors.resource_id = t("chooseResource");
   }
 
   if (!clientId) {
-    fieldErrors.client_id = "Please choose a client.";
+    fieldErrors.client_id = t("chooseClient");
   }
 
   if (!startDate) {
-    fieldErrors.start_date = "Please choose a start date.";
+    fieldErrors.start_date = t("chooseStartDate");
   }
 
   if (!endDate) {
-    fieldErrors.end_date = "Please choose an end date.";
+    fieldErrors.end_date = t("chooseEndDate");
   }
 
   if (startDate && endDate && endDate < startDate) {
-    fieldErrors.end_date = "The end date must be on or after the start date.";
+    fieldErrors.end_date = t("endAfterStart");
   }
 
   if (Object.keys(fieldErrors).length > 0) {
     return {
       status: "error",
-      message: "Please fix the highlighted fields.",
+      message: t("fixFields"),
       fieldErrors,
     };
   }
@@ -100,45 +106,51 @@ export async function createBookingAction(
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 401) {
-        redirect("/login");
+        redirect(loginPath(locale));
       }
 
       return {
         status: "error",
         message: error.message,
-        fieldErrors: firstError(error.errors),
+        fieldErrors: firstFieldErrors(error.errors),
       };
     }
 
     return {
       status: "error",
-      message: "Unable to create the booking. Please try again.",
+      message: n("bookingCreateFailed"),
       fieldErrors: {},
     };
   }
 
-  revalidatePath("/bookings");
-  revalidatePath("/dashboard");
+  revalidateBookingViews(locale);
 
   return {
     status: "success",
-    message: "Booking created successfully.",
+    message: n("bookingCreated"),
     fieldErrors: {},
   };
 }
 
 export async function updateBookingStatusAction(
+  locale: string,
   bookingId: number,
   status: string,
 ): Promise<BookingActionResult> {
   const session = await getSession();
+  const resolvedLocale = resolveLocale(locale);
 
   if (!session) {
-    redirect("/login");
+    redirect(loginPath(resolvedLocale));
   }
 
+  const n = await getTranslations({
+    locale: resolvedLocale,
+    namespace: "Notifications",
+  });
+
   if (!BOOKING_STATUSES.includes(status as BookingStatus)) {
-    return { status: "error", message: "Invalid booking status." };
+    return { status: "error", message: n("invalidBookingStatus") };
   }
 
   try {
@@ -150,7 +162,7 @@ export async function updateBookingStatusAction(
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 401) {
-        redirect("/login");
+        redirect(loginPath(resolvedLocale));
       }
 
       return { status: "error", message: error.message };
@@ -158,41 +170,46 @@ export async function updateBookingStatusAction(
 
     return {
       status: "error",
-      message: "Unable to update the booking status.",
+      message: n("bookingStatusUpdateFailed"),
     };
   }
 
-  revalidatePath("/bookings");
-  revalidatePath("/dashboard");
+  revalidateBookingViews(resolvedLocale);
 
-  return { status: "success", message: "Booking status updated." };
+  return { status: "success", message: n("bookingStatusUpdated") };
 }
 
 export async function deleteBookingAction(
+  locale: string,
   bookingId: number,
 ): Promise<BookingActionResult> {
   const session = await getSession();
+  const resolvedLocale = resolveLocale(locale);
 
   if (!session) {
-    redirect("/login");
+    redirect(loginPath(resolvedLocale));
   }
+
+  const n = await getTranslations({
+    locale: resolvedLocale,
+    namespace: "Notifications",
+  });
 
   try {
     await deleteBooking(session.token, bookingId);
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.status === 401) {
-        redirect("/login");
+        redirect(loginPath(resolvedLocale));
       }
 
       return { status: "error", message: error.message };
     }
 
-    return { status: "error", message: "Unable to delete the booking." };
+    return { status: "error", message: n("bookingDeleteFailed") };
   }
 
-  revalidatePath("/bookings");
-  revalidatePath("/dashboard");
+  revalidateBookingViews(resolvedLocale);
 
-  return { status: "success", message: "Booking deleted." };
+  return { status: "success", message: n("bookingDeleted") };
 }

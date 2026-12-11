@@ -1,8 +1,10 @@
 import type { ReactElement } from "react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import StatusBadge from "@/components/status-badge";
+import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
 import {
   getDashboardSummary,
@@ -161,10 +163,13 @@ function StatCardItem({ label, value, icon: Icon, accent }: StatCard) {
 }
 
 function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
+  const t = useTranslations("Dashboard");
+  const c = useTranslations("Common");
+
   if (bookings.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-slate-500">
-        No bookings yet. New bookings will appear here.
+        {t("noBookings")}
       </p>
     );
   }
@@ -174,11 +179,11 @@ function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
       <table className="w-full min-w-[560px] border-collapse text-sm">
         <thead>
           <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-            <th className="px-2 py-2 font-medium">Client</th>
-            <th className="px-2 py-2 font-medium">Resource</th>
-            <th className="px-2 py-2 font-medium">Dates</th>
-            <th className="px-2 py-2 font-medium">Status</th>
-            <th className="px-2 py-2 text-right font-medium">Amount</th>
+            <th className="px-2 py-2 font-medium">{c("client")}</th>
+            <th className="px-2 py-2 font-medium">{c("resource")}</th>
+            <th className="px-2 py-2 font-medium">{c("dates")}</th>
+            <th className="px-2 py-2 font-medium">{c("status")}</th>
+            <th className="px-2 py-2 text-right font-medium">{c("amount")}</th>
           </tr>
         </thead>
         <tbody>
@@ -209,10 +214,13 @@ function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
 }
 
 function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
+  const t = useTranslations("Dashboard");
+  const c = useTranslations("Common");
+
   if (bookings.length === 0) {
     return (
       <p className="py-8 text-center text-sm text-slate-500">
-        No upcoming appointments scheduled.
+        {t("noUpcoming")}
       </p>
     );
   }
@@ -226,10 +234,10 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
         >
           <div className="min-w-0">
             <p className="truncate font-medium text-slate-900">
-              {booking.resource?.name ?? "Unassigned"}
+              {booking.resource?.name ?? c("unassigned")}
             </p>
             <p className="mt-0.5 truncate text-sm text-slate-500">
-              {booking.client?.name ?? "No client"} ·{" "}
+              {booking.client?.name ?? c("noClient")} ·{" "}
               {formatDate(booking.start_date)}
             </p>
           </div>
@@ -240,16 +248,6 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
   );
 }
 
-const quickActions: {
-  label: string;
-  icon: (props: IconProps) => ReactElement;
-  href: string | null;
-}[] = [
-  { label: "New booking", icon: CalendarIcon, href: "/bookings" },
-  { label: "Add client", icon: UsersIcon, href: null },
-  { label: "Add resource", icon: BoxIcon, href: null },
-];
-
 export default async function DashboardData({
   token,
   userName,
@@ -257,6 +255,7 @@ export default async function DashboardData({
   token: string;
   userName: string;
 }) {
+  const t = await getTranslations("Dashboard");
   let summary: DashboardSummary;
 
   try {
@@ -266,7 +265,7 @@ export default async function DashboardData({
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect("/login");
+      redirect(`/${await getLocale()}/login`);
     }
 
     throw error;
@@ -274,39 +273,49 @@ export default async function DashboardData({
 
   const { tenant, stats, recent_bookings, upcoming_bookings } = summary;
 
-  const companyName = tenant?.name ?? "Your workspace";
+  const companyName = tenant?.name ?? t("yourWorkspace");
 
   const cards: StatCard[] = [
     {
-      label: "Total bookings",
+      label: t("totalBookings"),
       value: stats.total_bookings,
       icon: CalendarIcon,
       accent: "bg-indigo-50 text-indigo-600",
     },
     {
-      label: "Upcoming bookings",
+      label: t("upcomingBookings"),
       value: stats.upcoming_bookings,
       icon: ClockIcon,
       accent: "bg-sky-50 text-sky-600",
     },
     {
-      label: "Completed bookings",
+      label: t("completedBookings"),
       value: stats.completed_bookings,
       icon: CheckIcon,
       accent: "bg-emerald-50 text-emerald-600",
     },
     {
-      label: "Total clients",
+      label: t("totalClients"),
       value: stats.total_clients,
       icon: UsersIcon,
       accent: "bg-violet-50 text-violet-600",
     },
     {
-      label: "Total resources",
+      label: t("totalResources"),
       value: stats.total_resources,
       icon: BoxIcon,
       accent: "bg-amber-50 text-amber-600",
     },
+  ];
+
+  const quickActions: {
+    label: string;
+    icon: (props: IconProps) => ReactElement;
+    href: string;
+  }[] = [
+    { label: t("newBooking"), icon: CalendarIcon, href: "/bookings" },
+    { label: t("addClient"), icon: UsersIcon, href: "/clients" },
+    { label: t("addResource"), icon: BoxIcon, href: "/resources" },
   ];
 
   return (
@@ -314,11 +323,9 @@ export default async function DashboardData({
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <p className="text-sm font-medium text-indigo-600">{companyName}</p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-          Welcome back, {userName}
+          {t("welcome", { name: userName })}
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Here is an overview of your bookings, clients and resources.
-        </p>
+        <p className="mt-2 text-sm text-slate-500">{t("intro")}</p>
       </section>
 
       <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
@@ -331,47 +338,34 @@ export default async function DashboardData({
         <div className="mb-4 flex items-center gap-2">
           <BoltIcon className="h-5 w-5 text-indigo-600" />
           <h2 className="text-lg font-semibold text-slate-900">
-            Quick actions
+            {t("quickActions")}
           </h2>
         </div>
         <div className="flex flex-wrap gap-3">
-          {quickActions.map((action) =>
-            action.href ? (
-              <Link
-                key={action.label}
-                href={action.href}
-                className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
-              >
-                <action.icon className="h-4 w-4" />
-                {action.label}
-              </Link>
-            ) : (
-              <button
-                key={action.label}
-                type="button"
-                disabled
-                title="Coming soon"
-                className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-medium text-slate-500 transition disabled:cursor-not-allowed"
-              >
-                <action.icon className="h-4 w-4" />
-                {action.label}
-              </button>
-            ),
-          )}
+          {quickActions.map((action) => (
+            <Link
+              key={action.label}
+              href={action.href}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+            >
+              <action.icon className="h-4 w-4" />
+              {action.label}
+            </Link>
+          ))}
         </div>
       </section>
 
       <section className="grid gap-6 lg:grid-cols-2">
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-2 text-lg font-semibold text-slate-900">
-            Recent bookings
+            {t("recentBookings")}
           </h2>
           <RecentBookingsTable bookings={recent_bookings} />
         </div>
 
         <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
           <h2 className="mb-2 text-lg font-semibold text-slate-900">
-            Upcoming appointments
+            {t("upcomingAppointments")}
           </h2>
           <UpcomingList bookings={upcoming_bookings} />
         </div>

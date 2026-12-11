@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+
+import { useRouter } from "@/i18n/navigation";
 
 export default function LogoutButton() {
+  const t = useTranslations("Auth");
   const router = useRouter();
   const [loading, setLoading] = useState(false);
 
@@ -23,7 +26,7 @@ export default function LogoutButton() {
       router.refresh();
     } catch {
       setLoading(false);
-      alert("Unable to log out. Please try again.");
+      alert(t("logoutError"));
     }
   }
 
@@ -34,7 +37,7 @@ export default function LogoutButton() {
       disabled={loading}
       className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white transition hover:bg-slate-700 disabled:opacity-60"
     >
-      {loading ? "Signing out..." : "Sign out"}
+      {loading ? t("signingOut") : t("signOut")}
     </button>
   );
 }

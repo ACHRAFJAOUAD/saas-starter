@@ -1,9 +1,11 @@
 "use client";
 
 import { useActionState, useEffect, useRef } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
-import type { ClientOption, ResourceOption } from "@/lib/bookings";
+import type { Client } from "@/lib/clients";
+import type { Resource } from "@/lib/resources";
 import { createBookingAction } from "./actions";
 import { initialBookingFormState } from "./booking-form-state";
 
@@ -19,8 +21,8 @@ function FieldError({ message }: { message?: string }) {
 }
 
 type BookingFormProps = {
-  resources: ResourceOption[];
-  clients: ClientOption[];
+  resources: Resource[];
+  clients: Client[];
   today: string;
 };
 
@@ -29,6 +31,11 @@ export default function BookingForm({
   clients,
   today,
 }: BookingFormProps) {
+  const t = useTranslations("Bookings");
+  const c = useTranslations("Common");
+  const notifications = useTranslations("Notifications");
+  const locale = useLocale();
+
   const [state, formAction, isPending] = useActionState(
     createBookingAction,
     initialBookingFormState,
@@ -39,24 +46,26 @@ export default function BookingForm({
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
-      toast.success(state.message ?? "Booking created successfully.");
+      toast.success(state.message ?? notifications("bookingCreated"));
     } else if (state.status === "error" && state.message) {
       toast.error(state.message);
     }
-  }, [state]);
+  }, [state, notifications]);
 
   const missingData = resources.length === 0 || clients.length === 0;
   const fieldErrors = state.fieldErrors;
 
   return (
     <form ref={formRef} action={formAction} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+
       <div className="grid gap-4 sm:grid-cols-2">
         <div>
           <label
             htmlFor="resource_id"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Resource <span className="text-red-500">*</span>
+            {t("resource")} <span className="text-red-500">*</span>
           </label>
 
           <select
@@ -65,7 +74,7 @@ export default function BookingForm({
             defaultValue=""
             className={inputClass}
           >
-            <option value="">Select a resource</option>
+            <option value="">{t("selectResource")}</option>
 
             {resources.map((resource) => (
               <option
@@ -74,7 +83,7 @@ export default function BookingForm({
                 disabled={resource.status !== "available"}
               >
                 {resource.name}
-                {resource.status !== "available" ? " (unavailable)" : ""}
+                {resource.status !== "available" ? ` ${c("unavailable")}` : ""}
               </option>
             ))}
           </select>
@@ -87,7 +96,7 @@ export default function BookingForm({
             htmlFor="client_id"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Client <span className="text-red-500">*</span>
+            {t("client")} <span className="text-red-500">*</span>
           </label>
 
           <select
@@ -96,7 +105,7 @@ export default function BookingForm({
             defaultValue=""
             className={inputClass}
           >
-            <option value="">Select a client</option>
+            <option value="">{t("selectClient")}</option>
 
             {clients.map((client) => (
               <option key={client.id} value={client.id}>
@@ -113,7 +122,7 @@ export default function BookingForm({
             htmlFor="start_date"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            Start date <span className="text-red-500">*</span>
+            {t("startDate")} <span className="text-red-500">*</span>
           </label>
 
           <input
@@ -132,7 +141,7 @@ export default function BookingForm({
             htmlFor="end_date"
             className="mb-1.5 block text-sm font-medium text-slate-700"
           >
-            End date <span className="text-red-500">*</span>
+            {t("endDate")} <span className="text-red-500">*</span>
           </label>
 
           <input
@@ -152,7 +161,7 @@ export default function BookingForm({
           htmlFor="notes"
           className="mb-1.5 block text-sm font-medium text-slate-700"
         >
-          Notes
+          {t("notes")}
         </label>
 
         <textarea
@@ -160,17 +169,14 @@ export default function BookingForm({
           name="notes"
           rows={2}
           className={inputClass}
-          placeholder="Optional details for this booking"
+          placeholder={t("notesPlaceholder")}
         />
 
         <FieldError message={fieldErrors.notes} />
       </div>
 
       {missingData && (
-        <p className="text-xs text-amber-600">
-          You need at least one resource and one client before creating a
-          booking.
-        </p>
+        <p className="text-xs text-amber-600">{t("missingData")}</p>
       )}
 
       <button
@@ -178,7 +184,7 @@ export default function BookingForm({
         disabled={isPending || missingData}
         className="inline-flex items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {isPending ? "Creating booking..." : "Create booking"}
+        {isPending ? t("creating") : t("create")}
       </button>
     </form>
   );

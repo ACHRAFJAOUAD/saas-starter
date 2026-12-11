@@ -1,0 +1,37 @@
+function Block({ className }: { className?: string }) {
+  return (
+    <div
+      className={`animate-pulse rounded-lg bg-slate-200 ${className ?? ""}`}
+    />
+  );
+}
+
+export default function ResourcesSkeleton() {
+  return (
+    <div className="space-y-8">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Block className="h-7 w-40" />
+        <Block className="mt-3 h-4 w-80" />
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Block className="h-5 w-32" />
+        <div className="mt-5 grid gap-4 sm:grid-cols-3">
+          <Block className="h-11 w-full" />
+          <Block className="h-11 w-full" />
+          <Block className="h-11 w-full" />
+        </div>
+        <Block className="mt-4 h-10 w-36" />
+      </section>
+
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+        <Block className="h-5 w-36" />
+        <div className="mt-5 space-y-3">
+          {Array.from({ length: 5 }).map((_, row) => (
+            <Block key={row} className="h-10 w-full" />
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

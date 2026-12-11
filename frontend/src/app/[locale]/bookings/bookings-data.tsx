@@ -1,16 +1,12 @@
+import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
-import {
-  getBookings,
-  getClients,
-  getResources,
-  type BookingRecord,
-  type ClientOption,
-  type ResourceOption,
-} from "@/lib/bookings";
+import { type BookingRecord, getBookings } from "@/lib/bookings";
+import { type Client, getClients } from "@/lib/clients";
+import { getResources, type Resource } from "@/lib/resources";
 import BookingForm from "./booking-form";
-import BookingsList from "./bookings-list";
+import BookingsBoard from "./bookings-board";
 
 function getToday(): string {
   // en-CA formats as YYYY-MM-DD, matching the HTML date input value format.
@@ -20,13 +16,18 @@ function getToday(): string {
 export default async function BookingsData({
   token,
   canManage,
+  view,
+  month,
 }: {
   token: string;
   canManage: boolean;
+  view: "list" | "calendar";
+  month: string;
 }) {
+  const t = await getTranslations("Bookings");
   let bookings: BookingRecord[];
-  let resources: ResourceOption[];
-  let clients: ClientOption[];
+  let resources: Resource[];
+  let clients: Client[];
 
   try {
     [bookings, resources, clients] = await Promise.all([
@@ -39,7 +40,7 @@ export default async function BookingsData({
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect("/login");
+      redirect(`/${await getLocale()}/login`);
     }
 
     throw error;
@@ -49,16 +50,14 @@ export default async function BookingsData({
     <div className="space-y-8">
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-          Bookings
+          {t("title")}
         </h1>
-        <p className="mt-2 text-sm text-slate-500">
-          Create a booking or review your agency&apos;s upcoming schedule.
-        </p>
+        <p className="mt-2 text-sm text-slate-500">{t("intro")}</p>
       </section>
 
       <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="mb-4 text-lg font-semibold text-slate-900">
-          New booking
+          {t("newBooking")}
         </h2>
 
         <BookingForm
@@ -68,16 +67,12 @@ export default async function BookingsData({
         />
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">All bookings</h2>
-          <span className="text-xs font-medium text-slate-400">
-            {bookings.length} total
-          </span>
-        </div>
-
-        <BookingsList bookings={bookings} canManage={canManage} />
-      </section>
+      <BookingsBoard
+        bookings={bookings}
+        canManage={canManage}
+        initialView={view}
+        initialMonth={month}
+      />
     </div>
   );
 }

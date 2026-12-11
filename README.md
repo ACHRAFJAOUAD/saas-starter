@@ -1,4 +1,3 @@
-
 # SaaS Booking Starter
 
 ![CI](https://github.com/ACHRAFJAOUAD/saas-starter/actions/workflows/ci.yml/badge.svg)
@@ -17,6 +16,9 @@ Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)** on 
 - **Token authentication** with Laravel Sanctum
 - **Business web app**: a Next.js (App Router) dashboard and bookings UI. The Sanctum token is kept in an encrypted, HttpOnly session cookie and used only inside a `server-only` client, so it is never exposed to browser JavaScript
 - **Bookings UI**: create a booking with clear overlap feedback, change its status, and delete it — with role-gated controls and toast notifications
+- **Booking calendar**: a month grid with status-colored chips, today highlight, prev/next/Today navigation, and a List/Calendar toggle that is remembered in the URL
+- **Resources & clients UI**: full CRUD with inline row editing. Resources are managed by admin/manager only; clients can be created by everyone and edited or deleted by admin/manager
+- **Localization**: English, French and Arabic (with full RTL support) via `next-intl` and locale-prefixed URLs (`/en`, `/fr`, `/ar`), including a language switcher and locale-aware dates and numbers
 - **Tested**: 14 automated tests on PostgreSQL, run by GitHub Actions on every push
 
 ## Architecture
@@ -137,11 +139,13 @@ npm run dev
 
 The app runs at `http://localhost:3000` — log in with any demo account above.
 
-Pages shipped so far:
+Pages shipped so far (each available under `/en`, `/fr` and `/ar`):
 
-- `/login` — email/password sign-in with one-click demo accounts
+- `/login` — email/password sign-in with one-click demo accounts and a language switcher
 - `/dashboard` — tenant-scoped statistics plus recent and upcoming bookings, with shimmer skeletons and an error boundary
-- `/bookings` — create a booking (overlap errors shown inline), change a status, and delete a row (admin/manager only)
+- `/bookings` — create a booking (overlap errors shown inline), change a status, and delete a row (admin/manager only), with a List/Calendar toggle
+- `/resources` — resource CRUD with inline row editing (admin/manager)
+- `/clients` — client CRUD with inline row editing (editing/deleting gated to admin/manager)
 
 User feedback uses `react-toastify`, mounted once in the root layout; success toasts auto-dismiss and clicking anywhere on the screen dismisses them.
 
@@ -163,16 +167,16 @@ Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, 
 
 ### Done
 
-- [x] Laravel API: multi-tenancy, roles, booking engine and dashboard statistics
-- [x] Next.js frontend with authentication and a tenant-scoped dashboard
-- [x] Bookings module on the frontend: create (with clear overlap errors), change status and delete, role-gated with toast feedback
-- [x] Secure session handling: the Sanctum token lives in an encrypted, HttpOnly cookie behind a `server-only` API client
+- [X] Laravel API: multi-tenancy, roles, booking engine and dashboard statistics
+- [X] Next.js frontend with authentication and a tenant-scoped dashboard
+- [X] Bookings module on the frontend: create (with clear overlap errors), change status and delete, role-gated with toast feedback
+- [X] Resources and clients modules: full CRUD with inline row editing and role gating
+- [X] Booking calendar view: month grid with status-colored chips and a URL-persisted List/Calendar toggle
+- [X] Secure session handling: the Sanctum token lives in an encrypted, HttpOnly cookie behind a `server-only` API client
+- [X] FR / AR (RTL) / EN localization with locale-prefixed URLs and a language switcher
 
 ### Next
 
-- [ ] Resources and clients modules (CRUD with role gating)
-- [ ] Booking calendar view
-- [ ] FR / AR (RTL) / EN localization
 - [ ] Live deployment (Render, Neon, Vercel)
 - [ ] OpenAPI docs
 

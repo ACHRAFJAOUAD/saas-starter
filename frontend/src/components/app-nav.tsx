@@ -1,14 +1,18 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+
+import { Link, usePathname } from "@/i18n/navigation";
 
 const links = [
-  { href: "/dashboard", label: "Dashboard" },
-  { href: "/bookings", label: "Bookings" },
-];
+  { href: "/dashboard", key: "dashboard" },
+  { href: "/bookings", key: "bookings" },
+  { href: "/resources", key: "resources" },
+  { href: "/clients", key: "clients" },
+] as const;
 
 export default function AppNav() {
+  const t = useTranslations("Nav");
   const pathname = usePathname();
 
   return (
@@ -27,7 +31,7 @@ export default function AppNav() {
                 : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
             }`}
           >
-            {link.label}
+            {t(link.key)}
           </Link>
         );
       })}

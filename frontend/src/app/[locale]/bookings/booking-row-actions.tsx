@@ -1,6 +1,7 @@
 "use client";
 
 import { useState, useTransition, type ChangeEvent } from "react";
+import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
 import type { BookingStatus } from "@/lib/bookings";
@@ -20,6 +21,11 @@ export default function BookingRowActions({
   bookingId: number;
   status: BookingStatus;
 }) {
+  const t = useTranslations("Bookings");
+  const c = useTranslations("Common");
+  const statusLabels = useTranslations("Status");
+  const locale = useLocale();
+
   const [isPending, startTransition] = useTransition();
   const [confirming, setConfirming] = useState(false);
 
@@ -31,7 +37,7 @@ export default function BookingRowActions({
     }
 
     startTransition(async () => {
-      const result = await updateBookingStatusAction(bookingId, next);
+      const result = await updateBookingStatusAction(locale, bookingId, next);
 
       if (result.status === "error") {
         toast.error(result.message);
@@ -43,7 +49,7 @@ export default function BookingRowActions({
 
   function handleDelete() {
     startTransition(async () => {
-      const result = await deleteBookingAction(bookingId);
+      const result = await deleteBookingAction(locale, bookingId);
 
       if (result.status === "error") {
         toast.error(result.message);
@@ -60,12 +66,12 @@ export default function BookingRowActions({
         value={status}
         onChange={handleStatusChange}
         disabled={isPending}
-        aria-label="Change booking status"
-        className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium capitalize text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+        aria-label={t("changeStatus")}
+        className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {STATUS_OPTIONS.map((option) => (
           <option key={option} value={option}>
-            {option}
+            {statusLabels(option)}
           </option>
         ))}
       </select>
@@ -78,7 +84,7 @@ export default function BookingRowActions({
             disabled={isPending}
             className="cursor-pointer rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            {isPending ? "Deleting..." : "Confirm"}
+            {isPending ? c("deleting") : c("confirm")}
           </button>
 
           <button
@@ -87,7 +93,7 @@ export default function BookingRowActions({
             disabled={isPending}
             className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Cancel
+            {c("cancel")}
           </button>
         </div>
       ) : (
@@ -97,7 +103,7 @@ export default function BookingRowActions({
           disabled={isPending}
           className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
         >
-          Delete
+          {c("delete")}
         </button>
       )}
     </div>

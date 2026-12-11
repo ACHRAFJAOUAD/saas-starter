@@ -4,20 +4,6 @@ import { apiFetch } from "@/lib/api";
 
 export type BookingStatus = "pending" | "confirmed" | "cancelled" | "completed";
 
-export type ResourceOption = {
-  id: number;
-  name: string;
-  price_per_day: string;
-  status: "available" | "maintenance";
-};
-
-export type ClientOption = {
-  id: number;
-  name: string;
-  phone: string | null;
-  email: string | null;
-};
-
 export type BookingRecord = {
   id: number;
   start_date: string;
@@ -39,14 +25,6 @@ export type CreateBookingInput = {
 
 export function getBookings(token: string): Promise<BookingRecord[]> {
   return apiFetch<BookingRecord[]>("/bookings", { token });
-}
-
-export function getResources(token: string): Promise<ResourceOption[]> {
-  return apiFetch<ResourceOption[]>("/resources", { token });
-}
-
-export function getClients(token: string): Promise<ClientOption[]> {
-  return apiFetch<ClientOption[]>("/clients", { token });
 }
 
 export function createBooking(

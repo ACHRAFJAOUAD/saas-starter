@@ -2,6 +2,7 @@ export const instant = false;
 
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
 import AppHeader from "@/components/app-header";
 import { getSession } from "@/lib/session";
@@ -12,7 +13,7 @@ export default async function DashboardPage() {
   const session = await getSession();
 
   if (!session) {
-    redirect("/login");
+    redirect(`/${await getLocale()}/login`);
   }
 
   const { user } = session;

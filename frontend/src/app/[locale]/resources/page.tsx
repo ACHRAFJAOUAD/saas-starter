@@ -2,17 +2,18 @@ export const instant = false;
 
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { getLocale } from "next-intl/server";
 
 import AppHeader from "@/components/app-header";
 import { getSession } from "@/lib/session";
-import BookingsData from "./bookings-data";
-import BookingsSkeleton from "./bookings-skeleton";
+import ResourcesData from "./resources-data";
+import ResourcesSkeleton from "./resources-skeleton";
 
-export default async function BookingsPage() {
+export default async function ResourcesPage() {
   const session = await getSession();
 
   if (!session) {
-    redirect("/login");
+    redirect(`/${await getLocale()}/login`);
   }
 
   const { user } = session;
@@ -23,8 +24,8 @@ export default async function BookingsPage() {
       <AppHeader name={user.name} email={user.email} role={user.role} />
 
       <main className="mx-auto max-w-7xl px-6 py-8">
-        <Suspense fallback={<BookingsSkeleton />}>
-          <BookingsData token={session.token} canManage={canManage} />
+        <Suspense fallback={<ResourcesSkeleton />}>
+          <ResourcesData token={session.token} canManage={canManage} />
         </Suspense>
       </main>
     </div>
