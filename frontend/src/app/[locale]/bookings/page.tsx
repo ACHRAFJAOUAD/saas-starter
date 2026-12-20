@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import AppHeader from "@/components/app-header";
+import AppSidebar from "@/components/app-sidebar";
 import { getSession } from "@/lib/session";
 import BookingsData from "./bookings-data";
 import BookingsSkeleton from "./bookings-skeleton";
@@ -37,19 +37,22 @@ export default async function BookingsPage({
   const canManage = user.role === "admin" || user.role === "manager";
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <AppHeader name={user.name} email={user.email} role={user.role} />
+    <div className="flex min-h-screen bg-light-surface">
+      <AppSidebar name={user.name} email={user.email} role={user.role} />
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
-        <Suspense fallback={<BookingsSkeleton />}>
-          <BookingsData
-            token={session.token}
-            canManage={canManage}
-            view={view}
-            month={month}
-          />
-        </Suspense>
-      </main>
+      {/* Main column — offset on mobile for top bar + bottom nav */}
+      <div className="flex-1 flex flex-col min-w-0 pt-14 pb-16 lg:pt-0 lg:pb-0">
+        <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+          <Suspense fallback={<BookingsSkeleton />}>
+            <BookingsData
+              token={session.token}
+              canManage={canManage}
+              view={view}
+              month={month}
+            />
+          </Suspense>
+        </main>
+      </div>
     </div>
   );
 }

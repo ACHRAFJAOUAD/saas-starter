@@ -1,59 +1,60 @@
-function Block({ className }: { className?: string }) {
+function Bone({ className }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-lg bg-slate-200 ${className ?? ""}`}
+      className={`animate-pulse rounded bg-light-surface-container-high ${className ?? ""}`}
     />
   );
 }
 
 export default function DashboardSkeleton() {
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <Block className="h-4 w-32" />
-        <Block className="mt-3 h-7 w-64" />
-        <Block className="mt-3 h-4 w-80" />
-      </section>
+    <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
 
-      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {Array.from({ length: 5 }).map((_, index) => (
+      {/* Page header */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <Bone className="h-5 w-28 rounded-full" />
+          <Bone className="h-4 w-32" />
+        </div>
+        <Bone className="h-8 w-64" />
+        <Bone className="h-4 w-80" />
+      </div>
+
+      {/* KPI cards */}
+      <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        {Array.from({ length: 5 }).map((_, i) => (
           <div
-            key={index}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            key={i}
+            className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-2"
           >
             <div className="flex items-center justify-between">
-              <Block className="h-4 w-24" />
-              <Block className="h-9 w-9" />
+              <Bone className="h-3 w-20" />
+              <Bone className="h-5 w-5" />
             </div>
-            <Block className="mt-4 h-8 w-16" />
+            <Bone className="h-7 w-14" />
           </div>
         ))}
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <Block className="h-5 w-32" />
-        <div className="mt-4 flex gap-3">
-          <Block className="h-10 w-36" />
-          <Block className="h-10 w-32" />
-          <Block className="h-10 w-36" />
-        </div>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-2">
-        {Array.from({ length: 2 }).map((_, index) => (
+      {/* Tables */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {Array.from({ length: 2 }).map((_, i) => (
           <div
-            key={index}
-            className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm"
+            key={i}
+            className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4"
           >
-            <Block className="h-5 w-40" />
-            <div className="mt-5 space-y-3">
-              {Array.from({ length: 4 }).map((__, row) => (
-                <Block key={row} className="h-10 w-full" />
+            <div className="flex items-center justify-between">
+              <Bone className="h-5 w-36" />
+              <Bone className="h-4 w-14" />
+            </div>
+            <div className="flex flex-col gap-3">
+              {Array.from({ length: 5 }).map((__, row) => (
+                <Bone key={row} className="h-10 w-full" />
               ))}
             </div>
           </div>
         ))}
       </section>
-    </div>
+    </main>
   );
 }

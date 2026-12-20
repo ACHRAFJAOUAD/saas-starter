@@ -5,10 +5,14 @@ import { useLocale, useTranslations } from "next-intl";
 import type { BookingRecord, BookingStatus } from "@/lib/bookings";
 
 const chipStyles: Record<BookingStatus, string> = {
-  pending: "border-l-amber-400 bg-amber-50 text-amber-800",
-  confirmed: "border-l-emerald-400 bg-emerald-50 text-emerald-800",
-  cancelled: "border-l-red-400 bg-red-50 text-red-700",
-  completed: "border-l-slate-400 bg-slate-100 text-slate-600",
+  pending:
+    "border-warning-container bg-warning-container text-on-warning-container",
+  confirmed:
+    "border-success-container bg-success-container text-on-success-container",
+  cancelled:
+    "border-light-error bg-light-error-container text-light-on-error-container",
+  completed:
+    "border-light-outline-variant bg-neutral-badge-container text-on-neutral-badge-container",
 };
 
 function parseMonth(month: string): { year: number; monthIndex: number } {
@@ -67,7 +71,7 @@ function ChevronRight() {
 }
 
 const navButtonClass =
-  "inline-flex cursor-pointer items-center justify-center rounded-lg border border-slate-300 p-1.5 text-slate-600 transition hover:bg-slate-50";
+  "inline-flex cursor-pointer items-center justify-center rounded border border-light-outline-variant p-1.5 text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low hover:text-light-on-surface";
 
 export default function BookingCalendar({
   bookings,
@@ -135,10 +139,10 @@ export default function BookingCalendar({
     <div>
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-baseline gap-2">
-          <h3 className="text-base font-semibold text-slate-900">
+          <h3 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {monthLabel}
           </h3>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant tabular-nums">
             {t("bookedDays", { count: visibleCount })}
           </span>
         </div>
@@ -156,7 +160,7 @@ export default function BookingCalendar({
           <button
             type="button"
             onClick={() => onMonthChange(currentMonthKey())}
-            className="cursor-pointer rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50"
+            className="cursor-pointer rounded border border-light-outline-variant px-3 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface transition-colors hover:bg-light-surface-container-low"
           >
             {t("today")}
           </button>
@@ -172,11 +176,11 @@ export default function BookingCalendar({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-xl border border-slate-200 bg-slate-200 text-sm">
+      <div className="grid grid-cols-7 gap-px overflow-hidden rounded-md border border-light-outline-variant bg-light-outline-variant text-[14px]">
         {weekdayLabels.map((label, index) => (
           <div
             key={index}
-            className="bg-slate-50 px-2 py-2 text-center text-xs font-medium uppercase tracking-wide text-slate-400"
+            className="bg-light-surface-container-low px-2 py-2 text-center text-[11px] font-medium uppercase tracking-wide text-light-on-surface-variant"
           >
             {label}
           </div>
@@ -185,17 +189,19 @@ export default function BookingCalendar({
         {cells.map((cell) => (
           <div
             key={cell.key}
-            className={`min-h-28 bg-white p-1.5 ${
-              cell.inMonth ? "" : "bg-slate-50/60"
+            className={`min-h-28 bg-light-surface-container-lowest p-1.5 ${
+              cell.inMonth ? "" : "bg-light-surface-container-low"
             }`}
           >
             <div className="flex items-center justify-between">
               <span
                 className={
                   cell.isToday
-                    ? "flex h-6 w-6 items-center justify-center rounded-full bg-indigo-600 text-xs font-semibold text-white"
-                    : `px-1 text-xs font-medium ${
-                        cell.inMonth ? "text-slate-500" : "text-slate-300"
+                    ? "flex h-6 w-6 items-center justify-center rounded-full bg-light-primary-container text-[12px] font-semibold text-light-on-primary-container tabular-nums"
+                    : `px-1 text-[12px] font-medium tabular-nums ${
+                        cell.inMonth
+                          ? "text-light-on-surface-variant"
+                          : "text-light-outline"
                       }`
                 }
               >
@@ -210,14 +216,14 @@ export default function BookingCalendar({
                   title={`${booking.resource?.name ?? c("unassigned")} · ${
                     booking.client?.name ?? c("noClient")
                   } · ${statusLabels(booking.status)}`}
-                  className={`truncate rounded border-l-2 px-1.5 py-0.5 text-[11px] font-medium ${chipStyles[booking.status]}`}
+                  className={`truncate rounded-sm border-s-2 px-1.5 py-0.5 text-[11px] font-medium ${chipStyles[booking.status]}`}
                 >
                   {booking.resource?.name ?? c("unassigned")}
                 </div>
               ))}
 
               {cell.dayBookings.length > 3 && (
-                <p className="px-1.5 text-[11px] font-medium text-slate-400">
+                <p className="px-1.5 text-[11px] font-medium text-light-on-surface-variant">
                   {t("more", { count: cell.dayBookings.length - 3 })}
                 </p>
               )}

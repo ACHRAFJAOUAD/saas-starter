@@ -8,23 +8,25 @@ import type { Client } from "@/lib/clients";
 import { deleteClientAction, updateClientAction } from "./actions";
 
 const cellInputClass =
-  "w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[14px] leading-5 text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors";
 
 const saveButtonClass =
-  "cursor-pointer rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center px-2.5 py-1.5 rounded bg-light-primary text-light-on-primary text-[12px] font-medium leading-4 hover:bg-light-primary-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 const ghostButtonClass =
-  "cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center px-2.5 py-1.5 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface text-[12px] font-medium leading-4 hover:bg-light-surface-container-low transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 const dangerButtonClass =
-  "cursor-pointer rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center px-2.5 py-1.5 rounded border border-light-error text-light-error text-[12px] font-medium leading-4 hover:bg-light-error-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) {
     return null;
   }
 
-  return <p className="mt-1 text-xs text-red-600">{message}</p>;
+  return (
+    <p className="mt-1 text-[12px] leading-4 text-light-error">{message}</p>
+  );
 }
 
 export default function ClientRow({
@@ -95,8 +97,8 @@ export default function ClientRow({
 
   if (editing) {
     return (
-      <tr className="border-t border-slate-100">
-        <td className="px-3 py-3 align-top">
+      <tr className="border-t border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+        <td className="px-4 py-3 align-top">
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -106,7 +108,7 @@ export default function ClientRow({
           <FieldError message={fieldErrors.name} />
         </td>
 
-        <td className="px-3 py-3 align-top">
+        <td className="px-4 py-3 align-top">
           <input
             type="tel"
             value={phone}
@@ -117,7 +119,7 @@ export default function ClientRow({
           <FieldError message={fieldErrors.phone} />
         </td>
 
-        <td className="px-3 py-3 align-top">
+        <td className="px-4 py-3 align-top">
           <input
             type="email"
             value={email}
@@ -128,7 +130,7 @@ export default function ClientRow({
           <FieldError message={fieldErrors.email} />
         </td>
 
-        <td className="px-3 py-3">
+        <td className="px-4 py-3">
           <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
@@ -154,13 +156,19 @@ export default function ClientRow({
   }
 
   return (
-    <tr className="border-t border-slate-100">
-      <td className="px-3 py-3 font-medium text-slate-900">{client.name}</td>
-      <td className="px-3 py-3 text-slate-600">{client.phone ?? "—"}</td>
-      <td className="px-3 py-3 text-slate-600">{client.email ?? "—"}</td>
+    <tr className="border-t border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+      <td className="px-4 py-3 text-[14px] font-semibold leading-5 text-light-on-surface">
+        {client.name}
+      </td>
+      <td className="px-4 py-3 text-[14px] leading-5 text-light-on-surface-variant">
+        {client.phone ?? "—"}
+      </td>
+      <td className="px-4 py-3 text-[14px] leading-5 text-light-on-surface-variant">
+        {client.email ?? "—"}
+      </td>
 
       {canManage && (
-        <td className="px-3 py-3">
+        <td className="px-4 py-3">
           {confirming ? (
             <div className="flex items-center justify-end gap-1.5">
               <button
@@ -199,7 +207,7 @@ export default function ClientRow({
                 type="button"
                 onClick={() => setConfirming(true)}
                 disabled={isPending}
-                className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className={dangerButtonClass}
               >
                 {c("delete")}
               </button>

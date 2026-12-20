@@ -18,17 +18,17 @@ export default function BookingsError({
   }, [error]);
 
   return (
-    <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">
+    <div className="bg-light-surface-container-lowest border border-light-error rounded-md p-8 text-center">
+      <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
         {t("errorTitle")}
       </h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+      <p className="mx-auto mt-2 max-w-md text-[14px] leading-5 text-light-on-surface-variant">
         {c("genericError")}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="mt-6 cursor-pointer rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+        className="mt-6 inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors cursor-pointer"
       >
         {c("tryAgain")}
       </button>

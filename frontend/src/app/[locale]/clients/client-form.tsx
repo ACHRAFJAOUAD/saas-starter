@@ -8,14 +8,16 @@ import { createClientAction } from "./actions";
 import { initialClientFormState } from "./client-form-state";
 
 const inputClass =
-  "w-full rounded-lg border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-3 py-2.5 text-[14px] leading-5 text-light-on-surface placeholder:text-light-on-surface-variant focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) {
     return null;
   }
 
-  return <p className="mt-1.5 text-xs text-red-600">{message}</p>;
+  return (
+    <p className="mt-1.5 text-[12px] leading-4 text-light-error">{message}</p>
+  );
 }
 
 export default function ClientForm() {
@@ -50,9 +52,9 @@ export default function ClientForm() {
         <div>
           <label
             htmlFor="name"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-[12px] font-medium leading-4 text-light-on-surface-variant"
           >
-            {c("name")} <span className="text-red-500">*</span>
+            {c("name")} <span className="text-light-error">*</span>
           </label>
 
           <input
@@ -69,7 +71,7 @@ export default function ClientForm() {
         <div>
           <label
             htmlFor="phone"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-[12px] font-medium leading-4 text-light-on-surface-variant"
           >
             {c("phone")}
           </label>
@@ -88,7 +90,7 @@ export default function ClientForm() {
         <div>
           <label
             htmlFor="email"
-            className="mb-1.5 block text-sm font-medium text-slate-700"
+            className="mb-1.5 block text-[12px] font-medium leading-4 text-light-on-surface-variant"
           >
             {c("email")}
           </label>
@@ -108,8 +110,14 @@ export default function ClientForm() {
       <button
         type="submit"
         disabled={isPending}
-        className="inline-flex cursor-pointer items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
       >
+        <span
+          className="material-symbols-outlined text-[18px]"
+          aria-hidden="true"
+        >
+          add
+        </span>
         {isPending ? t("creating") : t("create")}
       </button>
     </form>

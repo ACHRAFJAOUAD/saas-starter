@@ -51,13 +51,13 @@ export default function BookingsBoard({
   }, [view, month, locale]);
 
   return (
-    <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+    <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold text-slate-900">
+          <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("allBookings")}
           </h2>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant tabular-nums">
             {c("total", { count: bookings.length })}
           </span>
         </div>
@@ -65,7 +65,7 @@ export default function BookingsBoard({
         <div
           role="tablist"
           aria-label={t("viewAria")}
-          className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5"
+          className="inline-flex rounded border border-light-outline-variant bg-light-surface-container-low p-0.5"
         >
           {views.map((option) => {
             const active = view === option.value;
@@ -77,10 +77,10 @@ export default function BookingsBoard({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setView(option.value)}
-                className={`cursor-pointer rounded-md px-3 py-1.5 text-xs font-medium transition ${
+                className={`cursor-pointer rounded-sm px-3 py-1.5 text-[12px] font-medium leading-4 transition-colors ${
                   active
-                    ? "bg-white text-indigo-700 shadow-sm"
-                    : "text-slate-500 hover:text-slate-700"
+                    ? "bg-light-primary-container text-light-on-primary-container"
+                    : "text-light-on-surface-variant hover:text-light-on-surface"
                 }`}
               >
                 {option.label}

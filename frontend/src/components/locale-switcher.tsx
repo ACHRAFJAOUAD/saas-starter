@@ -33,7 +33,7 @@ export default function LocaleSwitcher() {
       onChange={handleChange}
       disabled={isPending}
       aria-label={t("language")}
-      className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+      className="cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-xs font-medium text-light-on-surface outline-none transition focus:border-light-primary focus:ring-2 focus:ring-light-primary/15 disabled:cursor-not-allowed disabled:opacity-60"
     >
       {routing.locales.map((option) => (
         <option key={option} value={option}>

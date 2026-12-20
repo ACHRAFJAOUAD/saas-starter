@@ -15,22 +15,28 @@ export default async function ResourcesList({
 
   if (resources.length === 0) {
     return (
-      <p className="py-10 text-center text-sm text-slate-500">{t("empty")}</p>
+      <p className="py-8 text-center text-[13px] text-light-on-surface-variant">
+        {t("empty")}
+      </p>
     );
   }
 
   return (
     <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-sm">
+      <table className="w-full min-w-[560px] border-collapse">
         <thead>
-          <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-            <th className="px-3 py-2 font-medium">{c("name")}</th>
-            <th className="px-3 py-2 font-medium">{c("status")}</th>
-            <th className="px-3 py-2 text-right font-medium">
+          <tr>
+            <th className="px-4 py-3 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("name")}
+            </th>
+            <th className="px-4 py-3 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("status")}
+            </th>
+            <th className="px-4 py-3 text-end text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
               {t("pricePerDay")}
             </th>
             {canManage && (
-              <th className="px-3 py-2 text-right font-medium">
+              <th className="px-4 py-3 text-end text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
                 {c("actions")}
               </th>
             )}

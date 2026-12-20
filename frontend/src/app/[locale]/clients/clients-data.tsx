@@ -31,34 +31,39 @@ export default async function ClientsData({
   }
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+    <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
+      {/* Page header */}
+      <div className="flex flex-col gap-1">
+        <h1 className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface font-headline">
           {t("title")}
         </h1>
-        <p className="mt-2 text-sm text-slate-500">{t("intro")}</p>
-      </section>
+        <p className="text-[14px] leading-5 text-light-on-surface-variant">
+          {t("intro")}
+        </p>
+      </div>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h2 className="mb-4 text-lg font-semibold text-slate-900">
+      {/* New client form */}
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+        <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
           {t("newClient")}
         </h2>
 
         <ClientForm />
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+      {/* All clients */}
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("allClients")}
           </h2>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant tabular-nums">
             {c("total", { count: clients.length })}
           </span>
         </div>
 
         <ClientsList clients={clients} canManage={canManage} />
       </section>
-    </div>
+    </main>
   );
 }

@@ -1,4 +1,3 @@
-import type { ReactElement } from "react";
 import { useTranslations } from "next-intl";
 import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
@@ -12,163 +11,66 @@ import {
   type DashboardSummary,
 } from "@/lib/dashboard";
 
-const amountFormatter = new Intl.NumberFormat("en-US", {
-  minimumFractionDigits: 2,
-  maximumFractionDigits: 2,
-});
-
 function formatDate(value: string): string {
   const [year, month, day] = value.slice(0, 10).split("-");
-
-  if (!year || !month || !day) {
-    return value;
-  }
-
+  if (!year || !month || !day) return value;
   return `${day}/${month}/${year}`;
 }
 
-type IconProps = { className?: string };
-
-function CalendarIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <rect x="3" y="4.5" width="18" height="16" rx="2.5" />
-      <path d="M3 9.5h18M8 2.5v4M16 2.5v4" />
-    </svg>
-  );
+function formatAmount(value: string | number): string {
+  return new Intl.NumberFormat("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  }).format(Number(value));
 }
 
-function ClockIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 7.5v5l3 2" />
-    </svg>
-  );
-}
-
-function CheckIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="m8.5 12.5 2.5 2.5 4.5-5" />
-    </svg>
-  );
-}
-
-function UsersIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M16 19v-1.5a3.5 3.5 0 0 0-3.5-3.5h-5A3.5 3.5 0 0 0 4 17.5V19" />
-      <circle cx="10" cy="8" r="3.2" />
-      <path d="M20 19v-1.5a3.5 3.5 0 0 0-2.6-3.38M15.5 5.2a3.2 3.2 0 0 1 0 5.6" />
-    </svg>
-  );
-}
-
-function BoxIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M21 8.2 12 3.5 3 8.2v7.6L12 20.5l9-4.7V8.2Z" />
-      <path d="M3 8.2 12 12.9l9-4.7M12 12.9v7.6" />
-    </svg>
-  );
-}
-
-function BoltIcon({ className }: IconProps) {
-  return (
-    <svg
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.8}
-      strokeLinecap="round"
-      strokeLinejoin="round"
-      className={className}
-      aria-hidden="true"
-    >
-      <path d="M13 2 4.5 13.5H11l-1 8.5 8.5-11.5H12l1-8.5Z" />
-    </svg>
-  );
-}
-
-type StatCard = {
+/* ── Stat card ─────────────────────────────────────────────── */
+function StatCard({
+  label,
+  value,
+  icon,
+  badge,
+}: {
   label: string;
   value: number;
-  icon: (props: IconProps) => ReactElement;
-  accent: string;
-};
-
-function StatCardItem({ label, value, icon: Icon, accent }: StatCard) {
+  icon: string;
+  badge?: string;
+}) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm">
+    <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-4 flex flex-col gap-2">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-slate-500">{label}</p>
+        <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant">
+          {label}
+        </span>
         <span
-          className={`flex h-9 w-9 items-center justify-center rounded-lg ${accent}`}
+          className="material-symbols-outlined text-[18px] text-light-on-surface-variant"
+          aria-hidden="true"
         >
-          <Icon className="h-5 w-5" />
+          {icon}
         </span>
       </div>
-      <p className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
-        {value}
-      </p>
-    </div>
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface tabular-nums">
+          {value}
+        </span>
+        {badge && (
+          <span className="text-[11px] font-medium leading-[14px] text-on-success-container bg-success-container px-2 py-0.5 rounded-full tabular-nums">
+            {badge}
+          </span>
+        )}
+      </div>
+    </article>
   );
 }
 
+/* ── Recent bookings table ──────────────────────────────────── */
 function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
   const t = useTranslations("Dashboard");
   const c = useTranslations("Common");
 
   if (bookings.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-slate-500">
+      <p className="py-8 text-center text-[13px] text-light-on-surface-variant">
         {t("noBookings")}
       </p>
     );
@@ -176,34 +78,46 @@ function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
 
   return (
     <div className="-mx-2 overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse text-sm">
+      <table className="w-full min-w-[520px] border-collapse">
         <thead>
-          <tr className="text-left text-xs uppercase tracking-wide text-slate-400">
-            <th className="px-2 py-2 font-medium">{c("client")}</th>
-            <th className="px-2 py-2 font-medium">{c("resource")}</th>
-            <th className="px-2 py-2 font-medium">{c("dates")}</th>
-            <th className="px-2 py-2 font-medium">{c("status")}</th>
-            <th className="px-2 py-2 text-right font-medium">{c("amount")}</th>
+          <tr className="text-left">
+            <th className="px-2 py-2 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("client")}
+            </th>
+            <th className="px-2 py-2 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("resource")}
+            </th>
+            <th className="px-2 py-2 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("dates")}
+            </th>
+            <th className="px-2 py-2 text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("status")}
+            </th>
+            <th className="px-2 py-2 text-right text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+              {c("amount")}
+            </th>
           </tr>
         </thead>
         <tbody>
           {bookings.map((booking) => (
-            <tr key={booking.id} className="border-t border-slate-100">
-              <td className="px-2 py-3 font-medium text-slate-900">
+            <tr
+              key={booking.id}
+              className="border-t border-light-outline-variant hover:bg-light-surface-container-low transition-colors"
+            >
+              <td className="px-2 py-3 text-[14px] font-semibold leading-5 text-light-on-surface">
                 {booking.client?.name ?? "—"}
               </td>
-              <td className="px-2 py-3 text-slate-600">
+              <td className="px-2 py-3 text-[13px] leading-[18px] text-light-on-surface-variant">
                 {booking.resource?.name ?? "—"}
               </td>
-              <td className="px-2 py-3 text-slate-600">
-                {formatDate(booking.start_date)} –{" "}
-                {formatDate(booking.end_date)}
+              <td className="px-2 py-3 text-[12px] font-mono leading-4 text-light-on-surface-variant tabular-nums">
+                {formatDate(booking.start_date)} – {formatDate(booking.end_date)}
               </td>
               <td className="px-2 py-3">
                 <StatusBadge status={booking.status} />
               </td>
-              <td className="px-2 py-3 text-right tabular-nums text-slate-600">
-                {amountFormatter.format(Number(booking.total_price))}
+              <td className="px-2 py-3 text-right text-[12px] font-mono leading-4 tabular-nums text-light-on-surface-variant">
+                {formatAmount(booking.total_price)}
               </td>
             </tr>
           ))}
@@ -213,32 +127,29 @@ function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
   );
 }
 
+/* ── Upcoming list ──────────────────────────────────────────── */
 function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
   const t = useTranslations("Dashboard");
   const c = useTranslations("Common");
 
   if (bookings.length === 0) {
     return (
-      <p className="py-8 text-center text-sm text-slate-500">
+      <p className="py-8 text-center text-[13px] text-light-on-surface-variant">
         {t("noUpcoming")}
       </p>
     );
   }
 
   return (
-    <ul className="divide-y divide-slate-100">
+    <ul className="divide-y divide-light-outline-variant">
       {bookings.map((booking) => (
-        <li
-          key={booking.id}
-          className="flex items-start justify-between gap-3 py-3"
-        >
+        <li key={booking.id} className="flex items-start justify-between gap-3 py-3">
           <div className="min-w-0">
-            <p className="truncate font-medium text-slate-900">
+            <p className="truncate text-[14px] font-semibold leading-5 text-light-on-surface">
               {booking.resource?.name ?? c("unassigned")}
             </p>
-            <p className="mt-0.5 truncate text-sm text-slate-500">
-              {booking.client?.name ?? c("noClient")} ·{" "}
-              {formatDate(booking.start_date)}
+            <p className="mt-0.5 truncate text-[13px] leading-[18px] text-light-on-surface-variant">
+              {booking.client?.name ?? c("noClient")} · {formatDate(booking.start_date)}
             </p>
           </div>
           <StatusBadge status={booking.status} />
@@ -248,6 +159,7 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
   );
 }
 
+/* ── Main dashboard component ───────────────────────────────── */
 export default async function DashboardData({
   token,
   userName,
@@ -267,109 +179,129 @@ export default async function DashboardData({
     ) {
       redirect(`/${await getLocale()}/login`);
     }
-
     throw error;
   }
 
   const { tenant, stats, recent_bookings, upcoming_bookings } = summary;
-
   const companyName = tenant?.name ?? t("yourWorkspace");
 
-  const cards: StatCard[] = [
-    {
-      label: t("totalBookings"),
-      value: stats.total_bookings,
-      icon: CalendarIcon,
-      accent: "bg-indigo-50 text-indigo-600",
-    },
-    {
-      label: t("upcomingBookings"),
-      value: stats.upcoming_bookings,
-      icon: ClockIcon,
-      accent: "bg-sky-50 text-sky-600",
-    },
-    {
-      label: t("completedBookings"),
-      value: stats.completed_bookings,
-      icon: CheckIcon,
-      accent: "bg-emerald-50 text-emerald-600",
-    },
-    {
-      label: t("totalClients"),
-      value: stats.total_clients,
-      icon: UsersIcon,
-      accent: "bg-violet-50 text-violet-600",
-    },
-    {
-      label: t("totalResources"),
-      value: stats.total_resources,
-      icon: BoxIcon,
-      accent: "bg-amber-50 text-amber-600",
-    },
-  ];
+  /* Greeting based on current hour */
+  const hour = new Date().getHours();
+  const greeting =
+    hour < 12
+      ? t("goodMorning", { name: userName })
+      : hour < 18
+        ? t("goodAfternoon", { name: userName })
+        : t("goodEvening", { name: userName });
 
-  const quickActions: {
-    label: string;
-    icon: (props: IconProps) => ReactElement;
-    href: string;
-  }[] = [
-    { label: t("newBooking"), icon: CalendarIcon, href: "/bookings" },
-    { label: t("addClient"), icon: UsersIcon, href: "/clients" },
-    { label: t("addResource"), icon: BoxIcon, href: "/resources" },
-  ];
+  const today = new Intl.DateTimeFormat("en-US", {
+    weekday: "long",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(new Date());
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <p className="text-sm font-medium text-indigo-600">{companyName}</p>
-        <h1 className="mt-1 text-2xl font-bold tracking-tight text-slate-900">
-          {t("welcome", { name: userName })}
-        </h1>
-        <p className="mt-2 text-sm text-slate-500">{t("intro")}</p>
-      </section>
+    <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
 
-      <section className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-        {cards.map((card) => (
-          <StatCardItem key={card.label} {...card} />
-        ))}
-      </section>
-
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center gap-2">
-          <BoltIcon className="h-5 w-5 text-indigo-600" />
-          <h2 className="text-lg font-semibold text-slate-900">
-            {t("quickActions")}
-          </h2>
+      {/* ── Page header ── */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex flex-col gap-1">
+          <div className="flex items-center gap-2">
+            <span className="text-[12px] font-medium leading-4 text-light-primary bg-success-container px-2 py-0.5 rounded-full">
+              {companyName}
+            </span>
+            <span className="text-[12px] font-mono leading-4 text-light-on-surface-variant">
+              {today}
+            </span>
+          </div>
+          <h1 className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface font-headline">
+            {greeting}
+          </h1>
+          <p className="text-[14px] leading-5 text-light-on-surface-variant">
+            {t("intro")}
+          </p>
         </div>
-        <div className="flex flex-wrap gap-3">
-          {quickActions.map((action) => (
+
+        <div className="flex flex-wrap items-center gap-3">
+          <Link
+            href="/bookings"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors"
+          >
+            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+              add
+            </span>
+            {t("newBooking")}
+          </Link>
+        </div>
+      </div>
+
+      {/* ── KPI stat cards ── */}
+      <section
+        aria-label="Key metrics"
+        className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4"
+      >
+        <StatCard
+          label={t("totalBookings")}
+          value={stats.total_bookings}
+          icon="receipt_long"
+        />
+        <StatCard
+          label={t("upcomingBookings")}
+          value={stats.upcoming_bookings}
+          icon="event_upcoming"
+        />
+        <StatCard
+          label={t("completedBookings")}
+          value={stats.completed_bookings}
+          icon="task_alt"
+        />
+        <StatCard
+          label={t("totalClients")}
+          value={stats.total_clients}
+          icon="group"
+        />
+        <StatCard
+          label={t("totalResources")}
+          value={stats.total_resources}
+          icon="inventory_2"
+        />
+      </section>
+
+      {/* ── Tables row ── */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        {/* Recent bookings */}
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
+              {t("recentBookings")}
+            </h2>
             <Link
-              key={action.label}
-              href={action.href}
-              className="inline-flex cursor-pointer items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2.5 text-sm font-medium text-white transition hover:bg-indigo-700"
+              href="/bookings"
+              className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
             >
-              <action.icon className="h-4 w-4" />
-              {action.label}
+              {t("viewAll")}
             </Link>
-          ))}
-        </div>
-      </section>
-
-      <section className="grid gap-6 lg:grid-cols-2">
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">
-            {t("recentBookings")}
-          </h2>
+          </div>
           <RecentBookingsTable bookings={recent_bookings} />
-        </div>
+        </article>
 
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-2 text-lg font-semibold text-slate-900">
-            {t("upcomingAppointments")}
-          </h2>
+        {/* Upcoming appointments */}
+        <article className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
+              {t("upcomingAppointments")}
+            </h2>
+            <Link
+              href="/bookings"
+              className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
+            >
+              {t("viewAll")}
+            </Link>
+          </div>
           <UpcomingList bookings={upcoming_bookings} />
-        </div>
+        </article>
       </section>
-    </div>
+    </main>
   );
 }

@@ -31,17 +31,19 @@ export default async function ResourcesData({
   }
 
   return (
-    <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <h1 className="text-2xl font-bold tracking-tight text-slate-900">
+    <div className="flex flex-col gap-6">
+      <section className="flex flex-col gap-1">
+        <h1 className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface font-headline">
           {t("title")}
         </h1>
-        <p className="mt-2 text-sm text-slate-500">{t("intro")}</p>
+        <p className="text-[14px] leading-5 text-light-on-surface-variant">
+          {t("intro")}
+        </p>
       </section>
 
       {canManage && (
-        <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-          <h2 className="mb-4 text-lg font-semibold text-slate-900">
+        <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+          <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("newResource")}
           </h2>
 
@@ -49,12 +51,12 @@ export default async function ResourcesData({
         </section>
       )}
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-semibold text-slate-900">
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
+        <div className="flex items-center justify-between">
+          <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("allResources")}
           </h2>
-          <span className="text-xs font-medium text-slate-400">
+          <span className="text-[11px] font-medium leading-[14px] text-light-on-surface-variant">
             {c("total", { count: resources.length })}
           </span>
         </div>

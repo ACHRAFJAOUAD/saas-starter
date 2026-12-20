@@ -8,28 +8,30 @@ import type { Resource, ResourceStatus } from "@/lib/resources";
 import { deleteResourceAction, updateResourceAction } from "./actions";
 
 const statusStyles: Record<ResourceStatus, string> = {
-  available: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  maintenance: "border-amber-200 bg-amber-50 text-amber-700",
+  available: "bg-success-container text-on-success-container",
+  maintenance: "bg-warning-container text-on-warning-container",
 };
 
 const cellInputClass =
-  "w-full rounded-lg border border-slate-300 px-2.5 py-1.5 text-sm text-slate-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+  "w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[14px] leading-5 text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors";
 
 const saveButtonClass =
-  "cursor-pointer rounded-lg bg-indigo-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded bg-light-primary px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 const ghostButtonClass =
-  "cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface hover:bg-light-surface-container-low transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 const dangerButtonClass =
-  "cursor-pointer rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60";
+  "inline-flex items-center justify-center gap-2 rounded bg-light-error px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-error hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
 
 function FieldError({ message }: { message?: string }) {
   if (!message) {
     return null;
   }
 
-  return <p className="mt-1 text-xs text-red-600">{message}</p>;
+  return (
+    <p className="mt-1 text-[12px] leading-4 text-light-error">{message}</p>
+  );
 }
 
 export default function ResourceRow({
@@ -106,8 +108,8 @@ export default function ResourceRow({
 
   if (editing) {
     return (
-      <tr className="border-t border-slate-100">
-        <td className="px-3 py-3 align-top">
+      <tr className="border-t border-light-outline-variant">
+        <td className="px-4 py-3 align-top">
           <input
             value={name}
             onChange={(event) => setName(event.target.value)}
@@ -117,7 +119,7 @@ export default function ResourceRow({
           <FieldError message={fieldErrors.name} />
         </td>
 
-        <td className="px-3 py-3 align-top">
+        <td className="px-4 py-3 align-top">
           <select
             value={status}
             onChange={(event) =>
@@ -132,7 +134,7 @@ export default function ResourceRow({
           <FieldError message={fieldErrors.status} />
         </td>
 
-        <td className="px-3 py-3 align-top">
+        <td className="px-4 py-3 align-top">
           <input
             type="number"
             min="0"
@@ -140,12 +142,12 @@ export default function ResourceRow({
             value={price}
             onChange={(event) => setPrice(event.target.value)}
             aria-label={t("pricePerDay")}
-            className={`${cellInputClass} text-right`}
+            className={`${cellInputClass} text-end`}
           />
           <FieldError message={fieldErrors.price_per_day} />
         </td>
 
-        <td className="px-3 py-3">
+        <td className="px-4 py-3">
           <div className="flex items-center justify-end gap-1.5">
             <button
               type="button"
@@ -171,23 +173,25 @@ export default function ResourceRow({
   }
 
   return (
-    <tr className="border-t border-slate-100">
-      <td className="px-3 py-3 font-medium text-slate-900">{resource.name}</td>
+    <tr className="border-t border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
+      <td className="px-4 py-3 text-[14px] font-medium leading-5 text-light-on-surface">
+        {resource.name}
+      </td>
 
-      <td className="px-3 py-3">
+      <td className="px-4 py-3">
         <span
-          className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[resource.status]}`}
+          className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-medium leading-[14px] ${statusStyles[resource.status]}`}
         >
           {s(resource.status)}
         </span>
       </td>
 
-      <td className="px-3 py-3 text-right tabular-nums text-slate-600">
+      <td className="px-4 py-3 text-end text-[14px] font-mono leading-5 text-light-on-surface-variant tabular-nums">
         {priceFormatter.format(Number(resource.price_per_day))}
       </td>
 
       {canManage && (
-        <td className="px-3 py-3">
+        <td className="px-4 py-3">
           {confirming ? (
             <div className="flex items-center justify-end gap-1.5">
               <button
@@ -226,7 +230,7 @@ export default function ResourceRow({
                 type="button"
                 onClick={() => setConfirming(true)}
                 disabled={isPending}
-                className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+                className="inline-flex items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface hover:border-light-error hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
               >
                 {c("delete")}
               </button>

@@ -1,7 +1,7 @@
 function Block({ className }: { className?: string }) {
   return (
     <div
-      className={`animate-pulse rounded-lg bg-slate-200 ${className ?? ""}`}
+      className={`animate-pulse rounded bg-light-surface-container-high ${className ?? ""}`}
     />
   );
 }
@@ -9,12 +9,12 @@ function Block({ className }: { className?: string }) {
 export default function BookingsSkeleton() {
   return (
     <div className="space-y-8">
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
         <Block className="h-7 w-40" />
         <Block className="mt-3 h-4 w-80" />
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
         <Block className="h-5 w-32" />
         <div className="mt-5 grid gap-4 sm:grid-cols-2">
           <Block className="h-11 w-full" />
@@ -26,7 +26,7 @@ export default function BookingsSkeleton() {
         <Block className="mt-4 h-10 w-36" />
       </section>
 
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm">
+      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
         <Block className="h-5 w-36" />
         <div className="mt-5 space-y-3">
           {Array.from({ length: 5 }).map((_, row) => (

@@ -18,17 +18,17 @@ export default function DashboardError({
   }, [error]);
 
   return (
-    <div className="rounded-2xl border border-red-200 bg-white p-8 text-center shadow-sm">
-      <h2 className="text-lg font-semibold text-slate-900">
+    <div className="rounded-md border border-light-outline-variant bg-light-surface-container-lowest p-8 text-center shadow-sm">
+      <h2 className="font-headline text-[20px] font-semibold leading-7 text-light-on-surface">
         {t("errorTitle")}
       </h2>
-      <p className="mx-auto mt-2 max-w-md text-sm text-slate-500">
+      <p className="mx-auto mt-2 max-w-md text-[14px] leading-5 text-light-on-surface-variant">
         {c("genericError")}
       </p>
       <button
         type="button"
         onClick={reset}
-        className="mt-6 cursor-pointer rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-700"
+        className="mt-6 cursor-pointer rounded bg-light-primary px-5 py-2.5 text-sm font-semibold text-light-on-primary transition hover:bg-light-primary-container"
       >
         {c("tryAgain")}
       </button>

@@ -81,14 +81,21 @@ erDiagram
 
 ## Run locally
 
-Requires Docker.
+Prerequisites:
+
+- **Docker** (for the API + database).
+- **Node.js** for the frontend. On this machine Node is installed via **nvm** inside WSL — see the frontend note below.
+
+> On Windows, run all commands inside **WSL (Ubuntu)**, not PowerShell/cmd.
+
+### Backend — Laravel API + PostgreSQL (Sail)
 
 ```bash
 git clone https://github.com/ACHRAFJAOUAD/saas-starter.git
 cd saas-starter/backend
 cp .env.example .env
 
-# Install dependencies without a local PHP
+# Install PHP dependencies without a local PHP
 docker run --rm -v "$(pwd):/app" -w /app composer:latest composer install --ignore-platform-reqs
 
 ./vendor/bin/sail up -d
@@ -96,7 +103,7 @@ docker run --rm -v "$(pwd):/app" -w /app composer:latest composer install --igno
 ./vendor/bin/sail artisan migrate:fresh --seed
 ```
 
-The API runs at `http://localhost`.
+The API runs at `http://localhost`. To start it again later, just run `./vendor/bin/sail up -d` from `backend/` (`./vendor/bin/sail down` to stop).
 
 ### Demo accounts
 
@@ -120,24 +127,25 @@ curl -s http://localhost/api/resources \
 
 Log in as `admin@sahara.test` and you will see a completely different set of resources.
 
-### Frontend
+### Frontend — Next.js (App Router)
 
-The Next.js app reads two variables from `frontend/.env.local`:
-
-```bash
-LARAVEL_API_URL=http://localhost/api
-SESSION_SECRET=<base64 key>   # generate with: openssl rand -base64 32
-```
-
-Then:
+Requires **Node.js** and the backend above running. On this machine Node comes from **nvm**, so load it first — otherwise `node`/`npm` resolve to the Windows install and fail with a UNC-path error:
 
 ```bash
 cd frontend
+. ~/.nvm/nvm.sh      # WSL only: load nvm so node/npm run inside WSL
 npm install
 npm run dev
 ```
 
 The app runs at `http://localhost:3000` — log in with any demo account above.
+
+It reads two variables from `frontend/.env.local` (already created; recreate it if missing):
+
+```bash
+LARAVEL_API_URL=http://localhost/api
+SESSION_SECRET=<base64 key>   # generate with: openssl rand -base64 32
+```
 
 Pages shipped so far (each available under `/en`, `/fr` and `/ar`):
 

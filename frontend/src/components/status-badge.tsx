@@ -3,10 +3,10 @@ import { useTranslations } from "next-intl";
 import type { BookingStatus } from "@/lib/bookings";
 
 const statusStyles: Record<BookingStatus, string> = {
-  pending: "border-amber-200 bg-amber-50 text-amber-700",
-  confirmed: "border-emerald-200 bg-emerald-50 text-emerald-700",
-  cancelled: "border-red-200 bg-red-50 text-red-700",
-  completed: "border-slate-200 bg-slate-100 text-slate-600",
+  pending: "bg-warning-container text-on-warning-container",
+  confirmed: "bg-success-container text-on-success-container",
+  cancelled: "bg-light-error-container text-light-on-error-container",
+  completed: "bg-neutral-badge-container text-on-neutral-badge-container",
 };
 
 export default function StatusBadge({ status }: { status: BookingStatus }) {
@@ -14,7 +14,7 @@ export default function StatusBadge({ status }: { status: BookingStatus }) {
 
   return (
     <span
-      className={`inline-flex rounded-full border px-2.5 py-0.5 text-xs font-medium ${statusStyles[status]}`}
+      className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium ${statusStyles[status]}`}
     >
       {t(status)}
     </span>

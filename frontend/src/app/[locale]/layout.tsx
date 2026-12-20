@@ -9,6 +9,11 @@ import { routing } from "@/i18n/routing";
 
 import "../globals.css";
 
+// Loaded via <link> (not a CSS @import) because the Turbopack CSS pipeline
+// strips the external @import, which left the icon font unloaded.
+const MATERIAL_SYMBOLS_HREF =
+  "https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200&display=block";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -35,6 +40,11 @@ export async function generateMetadata({
       template: `%s · ${t("appName")}`,
     },
     description: t("appTagline"),
+    // Favicon comes from the single-source brand asset (public/brand-logo.svg),
+    // the same file the in-app <BrandLogo> uses.
+    icons: {
+      icon: [{ url: "/brand-logo.svg", type: "image/svg+xml" }],
+    },
   };
 }
 
@@ -54,6 +64,15 @@ export default async function LocaleLayout({
       dir={locale === "ar" ? "rtl" : "ltr"}
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
+      <head>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link
+          rel="preconnect"
+          href="https://fonts.gstatic.com"
+          crossOrigin="anonymous"
+        />
+        <link rel="stylesheet" href={MATERIAL_SYMBOLS_HREF} />
+      </head>
       <body className="min-h-full flex flex-col">
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <ToastProvider />

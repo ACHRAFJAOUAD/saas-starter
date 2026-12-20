@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { redirect } from "next/navigation";
 import { getLocale } from "next-intl/server";
 
-import AppHeader from "@/components/app-header";
+import AppSidebar from "@/components/app-sidebar";
 import { getSession } from "@/lib/session";
 import DashboardData from "./dashboard-data";
 import DashboardSkeleton from "./dashboard-skeleton";
@@ -19,14 +19,19 @@ export default async function DashboardPage() {
   const { user } = session;
 
   return (
-    <div className="min-h-screen bg-slate-100">
-      <AppHeader name={user.name} email={user.email} role={user.role} />
+    <div className="flex min-h-screen bg-light-surface">
+      <AppSidebar
+        name={user.name}
+        email={user.email}
+        role={user.role}
+      />
 
-      <main className="mx-auto max-w-7xl px-6 py-8">
+      {/* Main column — offset on mobile for top bar + bottom nav */}
+      <div className="flex-1 flex flex-col min-w-0 pt-14 pb-16 lg:pt-0 lg:pb-0">
         <Suspense fallback={<DashboardSkeleton />}>
           <DashboardData token={session.token} userName={user.name} />
         </Suspense>
-      </main>
+      </div>
     </div>
   );
 }

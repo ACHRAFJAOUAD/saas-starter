@@ -67,7 +67,7 @@ export default function BookingRowActions({
         onChange={handleStatusChange}
         disabled={isPending}
         aria-label={t("changeStatus")}
-        className="cursor-pointer rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-medium text-slate-700 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 disabled:cursor-not-allowed disabled:opacity-60"
+        className="cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface outline-none transition-colors focus:border-light-primary focus:ring-1 focus:ring-light-primary disabled:cursor-not-allowed disabled:opacity-60"
       >
         {STATUS_OPTIONS.map((option) => (
           <option key={option} value={option}>
@@ -82,7 +82,7 @@ export default function BookingRowActions({
             type="button"
             onClick={handleDelete}
             disabled={isPending}
-            className="cursor-pointer rounded-lg bg-red-600 px-2.5 py-1.5 text-xs font-semibold text-white transition hover:bg-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded bg-light-error-container px-2.5 py-1.5 text-[12px] font-semibold leading-4 text-light-on-error-container transition-colors hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isPending ? c("deleting") : c("confirm")}
           </button>
@@ -91,7 +91,7 @@ export default function BookingRowActions({
             type="button"
             onClick={() => setConfirming(false)}
             disabled={isPending}
-            className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-60"
+            className="cursor-pointer rounded border border-light-outline-variant px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface transition-colors hover:bg-light-surface-container-low disabled:cursor-not-allowed disabled:opacity-60"
           >
             {c("cancel")}
           </button>
@@ -101,7 +101,7 @@ export default function BookingRowActions({
           type="button"
           onClick={() => setConfirming(true)}
           disabled={isPending}
-          className="cursor-pointer rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-600 transition hover:border-red-300 hover:bg-red-50 hover:text-red-600 disabled:cursor-not-allowed disabled:opacity-60"
+          className="cursor-pointer rounded border border-light-outline-variant px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface-variant transition-colors hover:border-light-error hover:bg-light-error-container hover:text-light-on-error-container disabled:cursor-not-allowed disabled:opacity-60"
         >
           {c("delete")}
         </button>
