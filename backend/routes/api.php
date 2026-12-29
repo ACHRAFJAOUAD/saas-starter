@@ -4,7 +4,9 @@ use App\Http\Controllers\Api\AuthController;
 use App\Http\Controllers\Api\BookingController;
 use App\Http\Controllers\Api\ClientController;
 use App\Http\Controllers\Api\DashboardController;
+use App\Http\Controllers\Api\ProfileController;
 use App\Http\Controllers\Api\ResourceController;
+use App\Http\Controllers\Api\UserController;
 use Illuminate\Support\Facades\Route;
 
 Route::post('/login', [AuthController::class, 'login']);
@@ -14,23 +16,48 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/dashboard', [DashboardController::class, 'show']);
 
-    // Everyone logged in: view, and create clients and bookings
-    Route::get('/resources', [ResourceController::class, 'index']);
-    Route::get('/clients', [ClientController::class, 'index']);
-    Route::post('/clients', [ClientController::class, 'store']);
-    Route::get('/bookings', [BookingController::class, 'index']);
-    Route::post('/bookings', [BookingController::class, 'store']);
+    // Everyone logged in can view and update their own profile
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
 
-    // Only admin and manager: change or delete
-    Route::middleware('role:admin,manager')->group(function () {
-        Route::post('/resources', [ResourceController::class, 'store']);
-        Route::put('/resources/{resource}', [ResourceController::class, 'update']);
-        Route::delete('/resources/{resource}', [ResourceController::class, 'destroy']);
+    // Reads — each module is gated by the member's <module>.read permission
+    Route::middleware('permission:resources.read')
+        ->get('/resources', [ResourceController::class, 'index']);
+    Route::middleware('permission:clients.read')
+        ->get('/clients', [ClientController::class, 'index']);
+    Route::middleware('permission:bookings.read')
+        ->get('/bookings', [BookingController::class, 'index']);
 
-        Route::put('/clients/{client}', [ClientController::class, 'update']);
-        Route::delete('/clients/{client}', [ClientController::class, 'destroy']);
+    // Creates
+    Route::middleware('permission:resources.create')
+        ->post('/resources', [ResourceController::class, 'store']);
+    Route::middleware('permission:clients.create')
+        ->post('/clients', [ClientController::class, 'store']);
+    Route::middleware('permission:bookings.create')
+        ->post('/bookings', [BookingController::class, 'store']);
 
-        Route::patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus']);
-        Route::delete('/bookings/{booking}', [BookingController::class, 'destroy']);
+    // Updates
+    Route::middleware('permission:resources.update')
+        ->put('/resources/{resource}', [ResourceController::class, 'update']);
+    Route::middleware('permission:clients.update')
+        ->put('/clients/{client}', [ClientController::class, 'update']);
+    Route::middleware('permission:bookings.update')
+        ->patch('/bookings/{booking}/status', [BookingController::class, 'updateStatus']);
+
+    // Deletes
+    Route::middleware('permission:resources.delete')
+        ->delete('/resources/{resource}', [ResourceController::class, 'destroy']);
+    Route::middleware('permission:clients.delete')
+        ->delete('/clients/{client}', [ClientController::class, 'destroy']);
+    Route::middleware('permission:bookings.delete')
+        ->delete('/bookings/{booking}', [BookingController::class, 'destroy']);
+
+    // Only admins: manage the workspace team
+    Route::middleware('role:admin')->group(function () {
+        Route::get('/users', [UserController::class, 'index']);
+        Route::post('/users', [UserController::class, 'store']);
+        Route::put('/users/{user}', [UserController::class, 'update']);
+        Route::delete('/users/{user}', [UserController::class, 'destroy']);
     });
 });

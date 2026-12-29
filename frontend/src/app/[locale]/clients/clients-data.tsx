@@ -2,16 +2,22 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
+import { sessionExpiredHref } from "@/lib/session-redirect";
 import { type Client, getClients } from "@/lib/clients";
+import CreateDialog from "@/components/create-dialog";
 import ClientForm from "./client-form";
 import ClientsList from "./clients-list";
 
 export default async function ClientsData({
   token,
-  canManage,
+  canCreate,
+  canUpdate,
+  canDelete,
 }: {
   token: string;
-  canManage: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 }) {
   const t = await getTranslations("Clients");
   const c = await getTranslations("Common");
@@ -24,7 +30,7 @@ export default async function ClientsData({
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect(`/${await getLocale()}/login`);
+      redirect(sessionExpiredHref(await getLocale()));
     }
 
     throw error;
@@ -42,27 +48,29 @@ export default async function ClientsData({
         </p>
       </div>
 
-      {/* New client form */}
-      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
-        <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
-          {t("newClient")}
-        </h2>
-
-        <ClientForm />
-      </section>
-
       {/* All clients */}
       <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("allClients")}
           </h2>
-          <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant tabular-nums">
-            {c("total", { count: clients.length })}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-[12px] font-medium leading-4 text-light-on-surface-variant tabular-nums">
+              {c("total", { count: clients.length })}
+            </span>
+            {canCreate && (
+              <CreateDialog label={t("newClient")} title={t("newClient")}>
+                <ClientForm />
+              </CreateDialog>
+            )}
+          </div>
         </div>
 
-        <ClientsList clients={clients} canManage={canManage} />
+        <ClientsList
+          clients={clients}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+        />
       </section>
     </main>
   );

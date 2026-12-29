@@ -5,6 +5,8 @@ import { redirect } from "next/navigation";
 import StatusBadge from "@/components/status-badge";
 import { Link } from "@/i18n/navigation";
 import { ApiError } from "@/lib/api";
+import { hasPermission } from "@/lib/permissions";
+import { sessionExpiredHref } from "@/lib/session-redirect";
 import {
   getDashboardSummary,
   type DashboardBooking,
@@ -111,7 +113,8 @@ function RecentBookingsTable({ bookings }: { bookings: DashboardBooking[] }) {
                 {booking.resource?.name ?? "—"}
               </td>
               <td className="px-2 py-3 text-[12px] font-mono leading-4 text-light-on-surface-variant tabular-nums">
-                {formatDate(booking.start_date)} – {formatDate(booking.end_date)}
+                {formatDate(booking.start_date)} –{" "}
+                {formatDate(booking.end_date)}
               </td>
               <td className="px-2 py-3">
                 <StatusBadge status={booking.status} />
@@ -143,13 +146,17 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
   return (
     <ul className="divide-y divide-light-outline-variant">
       {bookings.map((booking) => (
-        <li key={booking.id} className="flex items-start justify-between gap-3 py-3">
+        <li
+          key={booking.id}
+          className="flex items-start justify-between gap-3 py-3"
+        >
           <div className="min-w-0">
             <p className="truncate text-[14px] font-semibold leading-5 text-light-on-surface">
               {booking.resource?.name ?? c("unassigned")}
             </p>
             <p className="mt-0.5 truncate text-[13px] leading-[18px] text-light-on-surface-variant">
-              {booking.client?.name ?? c("noClient")} · {formatDate(booking.start_date)}
+              {booking.client?.name ?? c("noClient")} ·{" "}
+              {formatDate(booking.start_date)}
             </p>
           </div>
           <StatusBadge status={booking.status} />
@@ -163,12 +170,17 @@ function UpcomingList({ bookings }: { bookings: DashboardBooking[] }) {
 export default async function DashboardData({
   token,
   userName,
+  permissions,
 }: {
   token: string;
   userName: string;
+  permissions: string[];
 }) {
   const t = await getTranslations("Dashboard");
   let summary: DashboardSummary;
+
+  const canCreateBookings = hasPermission(permissions, "bookings.create");
+  const canReadBookings = hasPermission(permissions, "bookings.read");
 
   try {
     summary = await getDashboardSummary(token);
@@ -177,7 +189,7 @@ export default async function DashboardData({
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect(`/${await getLocale()}/login`);
+      redirect(sessionExpiredHref(await getLocale()));
     }
     throw error;
   }
@@ -203,7 +215,6 @@ export default async function DashboardData({
 
   return (
     <main className="flex-1 p-6 lg:p-8 max-w-[1440px] w-full mx-auto flex flex-col gap-6">
-
       {/* ── Page header ── */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex flex-col gap-1">
@@ -224,15 +235,20 @@ export default async function DashboardData({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <Link
-            href="/bookings"
-            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors"
-          >
-            <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
-              add
-            </span>
-            {t("newBooking")}
-          </Link>
+          {canCreateBookings && (
+            <Link
+              href="/bookings?new=1"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors"
+            >
+              <span
+                className="material-symbols-outlined text-[18px]"
+                aria-hidden="true"
+              >
+                add
+              </span>
+              {t("newBooking")}
+            </Link>
+          )}
         </div>
       </div>
 
@@ -276,12 +292,14 @@ export default async function DashboardData({
             <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
               {t("recentBookings")}
             </h2>
-            <Link
-              href="/bookings"
-              className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
-            >
-              {t("viewAll")}
-            </Link>
+            {canReadBookings && (
+              <Link
+                href="/bookings"
+                className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
+              >
+                {t("viewAll")}
+              </Link>
+            )}
           </div>
           <RecentBookingsTable bookings={recent_bookings} />
         </article>
@@ -292,12 +310,14 @@ export default async function DashboardData({
             <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
               {t("upcomingAppointments")}
             </h2>
-            <Link
-              href="/bookings"
-              className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
-            >
-              {t("viewAll")}
-            </Link>
+            {canReadBookings && (
+              <Link
+                href="/bookings"
+                className="text-[12px] font-medium leading-4 text-light-primary hover:underline"
+              >
+                {t("viewAll")}
+              </Link>
+            )}
           </div>
           <UpcomingList bookings={upcoming_bookings} />
         </article>

@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
+import { useModalClose } from "@/components/modal";
 import { createResourceAction } from "./actions";
 import { initialResourceFormState } from "./resource-form-state";
 
@@ -33,23 +34,41 @@ export default function ResourceForm() {
   );
 
   const formRef = useRef<HTMLFormElement>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const closeModal = useModalClose();
 
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
       toast.success(state.message ?? n("resourceCreated"));
+      closeModal();
     } else if (state.status === "error" && state.message) {
       toast.error(state.message);
     }
-  }, [state, n]);
+  }, [state, n, closeModal]);
 
   const fieldErrors = state.fieldErrors;
 
+  function markTouched(name: string) {
+    setTouched((prev) => (prev[name] ? prev : { ...prev, [name]: true }));
+  }
+
+  // Hide a field's message as soon as the user edits it.
+  function errorFor(name: string): string | undefined {
+    return touched[name] ? undefined : fieldErrors[name];
+  }
+
   return (
-    <form ref={formRef} action={formAction} className="space-y-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      onSubmit={() => setTouched({})}
+      className="space-y-4"
+    >
       <input type="hidden" name="locale" value={locale} />
 
-      <div className="grid gap-4 sm:grid-cols-3">
+      <div className="grid gap-4">
         <div>
           <label
             htmlFor="name"
@@ -63,10 +82,11 @@ export default function ResourceForm() {
             name="name"
             type="text"
             placeholder={t("namePlaceholder")}
+            onChange={() => markTouched("name")}
             className={inputClass}
           />
 
-          <FieldError message={fieldErrors.name} />
+          <FieldError message={errorFor("name")} />
         </div>
 
         <div>
@@ -84,10 +104,11 @@ export default function ResourceForm() {
             min="0"
             step="0.01"
             placeholder={t("pricePlaceholder")}
+            onChange={() => markTouched("price_per_day")}
             className={inputClass}
           />
 
-          <FieldError message={fieldErrors.price_per_day} />
+          <FieldError message={errorFor("price_per_day")} />
         </div>
 
         <div>
@@ -102,13 +123,14 @@ export default function ResourceForm() {
             id="status"
             name="status"
             defaultValue="available"
+            onChange={() => markTouched("status")}
             className={inputClass}
           >
             <option value="available">{s("available")}</option>
             <option value="maintenance">{s("maintenance")}</option>
           </select>
 
-          <FieldError message={fieldErrors.status} />
+          <FieldError message={errorFor("status")} />
         </div>
       </div>
 

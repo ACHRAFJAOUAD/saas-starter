@@ -11,12 +11,14 @@ type BookingsView = "list" | "calendar";
 
 export default function BookingsBoard({
   bookings,
-  canManage,
+  canUpdate,
+  canDelete,
   initialView,
   initialMonth,
 }: {
   bookings: BookingRecord[];
-  canManage: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
   initialView: BookingsView;
   initialMonth: string;
 }) {
@@ -43,11 +45,7 @@ export default function BookingsBoard({
     const query = params.toString();
     const base = `/${locale}/bookings`;
 
-    window.history.replaceState(
-      null,
-      "",
-      query ? `${base}?${query}` : base,
-    );
+    window.history.replaceState(null, "", query ? `${base}?${query}` : base);
   }, [view, month, locale]);
 
   return (
@@ -91,7 +89,11 @@ export default function BookingsBoard({
       </div>
 
       {view === "list" ? (
-        <BookingsList bookings={bookings} canManage={canManage} />
+        <BookingsList
+          bookings={bookings}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+        />
       ) : (
         <BookingCalendar
           bookings={bookings}

@@ -12,19 +12,38 @@ type NavItem = {
   href: string;
   icon: string;
   key: string;
+  adminOnly?: boolean;
+  permission?: string;
 };
 
 const NAV_ITEMS: NavItem[] = [
   { href: "/dashboard", icon: "space_dashboard", key: "dashboard" },
-  { href: "/bookings", icon: "receipt_long", key: "bookings" },
-  { href: "/resources", icon: "inventory_2", key: "resources" },
-  { href: "/clients", icon: "group", key: "clients" },
+  {
+    href: "/bookings",
+    icon: "receipt_long",
+    key: "bookings",
+    permission: "bookings.read",
+  },
+  {
+    href: "/resources",
+    icon: "inventory_2",
+    key: "resources",
+    permission: "resources.read",
+  },
+  {
+    href: "/clients",
+    icon: "group",
+    key: "clients",
+    permission: "clients.read",
+  },
+  { href: "/staff", icon: "badge", key: "staff", adminOnly: true },
 ];
 
 type AppSidebarProps = {
   name: string;
   email: string;
   role: string;
+  permissions?: string[];
   tenantName?: string;
 };
 
@@ -32,6 +51,7 @@ export default function AppSidebar({
   name,
   email,
   role,
+  permissions = [],
   tenantName,
 }: AppSidebarProps) {
   const t = useTranslations("Nav");
@@ -50,6 +70,20 @@ export default function AppSidebar({
   const workspaceName = tenantName ?? tCommon("appName");
   const workspaceInitial = workspaceName[0]?.toUpperCase() ?? "W";
 
+  // Members only see the modules they have read access to; the team entry is
+  // reserved for administrators.
+  const navItems = NAV_ITEMS.filter((item) => {
+    if (item.adminOnly) {
+      return role === "admin";
+    }
+
+    if (item.permission) {
+      return permissions.includes(item.permission);
+    }
+
+    return true;
+  });
+
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
   }
@@ -58,7 +92,7 @@ export default function AppSidebar({
     <>
       {/* ── Desktop sidebar ── */}
       <aside
-        className={`hidden lg:flex flex-col justify-between shrink-0 min-h-screen bg-light-surface-container-lowest border-r border-light-outline-variant transition-all duration-200 ${
+        className={`hidden lg:flex flex-col justify-between shrink-0 h-full overflow-y-auto bg-light-surface-container-lowest border-r border-light-outline-variant transition-all duration-200 ${
           collapsed ? "w-[64px]" : "w-[248px]"
         }`}
       >
@@ -114,7 +148,7 @@ export default function AppSidebar({
             aria-label="Primary navigation"
             className="p-3 flex flex-col gap-1"
           >
-            {NAV_ITEMS.map((item) => {
+            {navItems.map((item) => {
               const active = isActive(item.href);
               return (
                 <Link
@@ -144,7 +178,10 @@ export default function AppSidebar({
 
         {/* User profile */}
         <div className="p-3 border-t border-light-outline-variant flex flex-col gap-2">
-          <div
+          <Link
+            href="/profile"
+            title={t("profile")}
+            aria-current={isActive("/profile") ? "page" : undefined}
             className={`flex items-center gap-3 px-2 py-2 rounded hover:bg-light-surface-container-low transition-colors ${
               collapsed ? "justify-center" : ""
             }`}
@@ -162,7 +199,7 @@ export default function AppSidebar({
                 </span>
               </div>
             )}
-          </div>
+          </Link>
           {!collapsed && (
             <div className="flex items-center gap-2 px-2">
               <LocaleSwitcher />
@@ -216,7 +253,7 @@ export default function AppSidebar({
                 </button>
               </div>
               <nav className="flex flex-col gap-1">
-                {NAV_ITEMS.map((item) => {
+                {navItems.map((item) => {
                   const active = isActive(item.href);
                   return (
                     <Link
@@ -240,7 +277,12 @@ export default function AppSidebar({
               </nav>
             </div>
             <div className="flex flex-col gap-2 border-t border-light-outline-variant pt-3">
-              <div className="flex items-center gap-3 px-2 py-2 rounded">
+              <Link
+                href="/profile"
+                title={t("profile")}
+                onClick={() => setDrawerOpen(false)}
+                className="flex items-center gap-3 px-2 py-2 rounded hover:bg-light-surface-container-low transition-colors"
+              >
                 <div className="w-8 h-8 rounded-full bg-light-surface-variant text-light-on-surface flex items-center justify-center font-headline text-[12px] font-medium">
                   {initials}
                 </div>
@@ -252,7 +294,7 @@ export default function AppSidebar({
                     {email}
                   </span>
                 </div>
-              </div>
+              </Link>
               <div className="flex items-center gap-2 px-2">
                 <LocaleSwitcher />
                 <LogoutButton />
@@ -270,9 +312,12 @@ export default function AppSidebar({
       {/* ── Mobile bottom nav ── */}
       <nav
         aria-label="Mobile navigation"
-        className="lg:hidden fixed bottom-0 inset-x-0 z-20 h-16 bg-light-surface-container-lowest border-t border-light-outline-variant grid grid-cols-4"
+        style={{
+          gridTemplateColumns: `repeat(${navItems.length}, minmax(0, 1fr))`,
+        }}
+        className="lg:hidden fixed bottom-0 inset-x-0 z-20 h-16 bg-light-surface-container-lowest border-t border-light-outline-variant grid"
       >
-        {NAV_ITEMS.map((item) => {
+        {navItems.map((item) => {
           const active = isActive(item.href);
           return (
             <Link

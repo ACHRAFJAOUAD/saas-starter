@@ -25,6 +25,7 @@ export type SessionData = {
     email: string;
     role: string;
     tenant_id: number | string;
+    permissions: string[];
   };
 };
 

@@ -28,15 +28,29 @@ class AuthController extends Controller
 
         return response()->json([
             'token' => $user->createToken('api')->plainTextToken,
-            'user' => $user->only(['id', 'name', 'email', 'role', 'tenant_id']),
+            'user' => [
+                'id' => $user->id,
+                'name' => $user->name,
+                'email' => $user->email,
+                'role' => $user->role,
+                'tenant_id' => $user->tenant_id,
+                'permissions' => $user->effectivePermissions(),
+            ],
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
-        return response()->json(
-            $request->user()->only(['id', 'name', 'email', 'role', 'tenant_id'])
-        );
+        $user = $request->user();
+
+        return response()->json([
+            'id' => $user->id,
+            'name' => $user->name,
+            'email' => $user->email,
+            'role' => $user->role,
+            'tenant_id' => $user->tenant_id,
+            'permissions' => $user->effectivePermissions(),
+        ]);
     }
 
     public function logout(Request $request): JsonResponse

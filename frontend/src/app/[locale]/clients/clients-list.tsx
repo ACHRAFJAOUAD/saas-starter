@@ -1,53 +1,161 @@
-import { getTranslations } from "next-intl/server";
+"use client";
 
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
+
+import SearchInput from "@/components/search-input";
+import SortHeader from "@/components/sort-header";
+import TablePagination from "@/components/table-pagination";
 import type { Client } from "@/lib/clients";
+import {
+  clampPage,
+  compareValues,
+  DEFAULT_PAGE_SIZE,
+  MIN_PAGINATED_ROWS,
+  type PageSize,
+  type SortDirection,
+} from "@/lib/table";
 import ClientRow from "./client-row";
 
-export default async function ClientsList({
+export default function ClientsList({
   clients,
-  canManage,
+  canUpdate,
+  canDelete,
 }: {
   clients: Client[];
-  canManage: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 }) {
-  const t = await getTranslations("Clients");
-  const c = await getTranslations("Common");
+  const t = useTranslations("Clients");
+  const c = useTranslations("Common");
+  const showActions = canUpdate || canDelete;
 
-  if (clients.length === 0) {
-    return (
-      <p className="py-8 text-center text-[13px] leading-[18px] text-light-on-surface-variant">
-        {t("empty")}
-      </p>
-    );
+  const [query, setQuery] = useState("");
+  const [sortColumn, setSortColumn] = useState("name");
+  const [sortDir, setSortDir] = useState<SortDirection>("asc");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<PageSize>(DEFAULT_PAGE_SIZE);
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    const rows = q
+      ? clients.filter((client) =>
+          [client.name, client.phone, client.email]
+            .filter((value): value is string => Boolean(value))
+            .some((value) => value.toLowerCase().includes(q)),
+        )
+      : clients;
+
+    return [...rows].sort((a, b) => {
+      let result = 0;
+      if (sortColumn === "phone") {
+        result = compareValues(a.phone, b.phone);
+      } else if (sortColumn === "email") {
+        result = compareValues(a.email, b.email);
+      } else {
+        result = compareValues(a.name, b.name);
+      }
+      return sortDir === "asc" ? result : -result;
+    });
+  }, [clients, query, sortColumn, sortDir]);
+
+  const paginated = filtered.length > MIN_PAGINATED_ROWS;
+  const pageCount = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = clampPage(page, pageCount);
+  const start = paginated ? (currentPage - 1) * pageSize : 0;
+  const visible = paginated
+    ? filtered.slice(start, start + pageSize)
+    : filtered;
+
+  function handleSort(column: string) {
+    if (column === sortColumn) {
+      setSortDir((direction) => (direction === "asc" ? "desc" : "asc"));
+    } else {
+      setSortColumn(column);
+      setSortDir("asc");
+    }
+    setPage(1);
+  }
+
+  function handleSearch(value: string) {
+    setQuery(value);
+    setPage(1);
   }
 
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] border-collapse">
-        <thead>
-          <tr>
-            <th className="px-4 py-3 text-start text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
-              {c("name")}
-            </th>
-            <th className="px-4 py-3 text-start text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
-              {c("phone")}
-            </th>
-            <th className="px-4 py-3 text-start text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
-              {c("email")}
-            </th>
-            {canManage && (
-              <th className="px-4 py-3 text-end text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
-                {c("actions")}
-              </th>
-            )}
-          </tr>
-        </thead>
-        <tbody>
-          {clients.map((client) => (
-            <ClientRow key={client.id} client={client} canManage={canManage} />
-          ))}
-        </tbody>
-      </table>
+    <div className="flex flex-col">
+      <SearchInput
+        value={query}
+        onChange={handleSearch}
+        placeholder={t("searchPlaceholder")}
+        className="mb-3 max-w-xs"
+      />
+
+      {filtered.length === 0 ? (
+        <p className="py-8 text-center text-[13px] leading-[18px] text-light-on-surface-variant">
+          {query ? c("noResults") : t("empty")}
+        </p>
+      ) : (
+        <>
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] border-collapse">
+              <thead>
+                <tr>
+                  <SortHeader
+                    label={c("name")}
+                    column="name"
+                    activeColumn={sortColumn}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortHeader
+                    label={c("phone")}
+                    column="phone"
+                    activeColumn={sortColumn}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  <SortHeader
+                    label={c("email")}
+                    column="email"
+                    activeColumn={sortColumn}
+                    direction={sortDir}
+                    onSort={handleSort}
+                  />
+                  {showActions && (
+                    <th className="px-4 py-3 text-end text-[11px] font-medium leading-[14px] tracking-wide uppercase text-light-on-surface-variant">
+                      {c("actions")}
+                    </th>
+                  )}
+                </tr>
+              </thead>
+              <tbody>
+                {visible.map((client) => (
+                  <ClientRow
+                    key={client.id}
+                    client={client}
+                    canUpdate={canUpdate}
+                    canDelete={canDelete}
+                  />
+                ))}
+              </tbody>
+            </table>
+          </div>
+
+          {paginated && (
+            <TablePagination
+              page={currentPage}
+              pageCount={pageCount}
+              pageSize={pageSize}
+              onPageChange={setPage}
+              onPageSizeChange={(size) => {
+                setPageSize(size);
+                setPage(1);
+              }}
+            />
+          )}
+        </>
+      )}
     </div>
   );
 }

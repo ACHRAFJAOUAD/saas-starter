@@ -1,11 +1,13 @@
 "use client";
 
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
+import type { ChangeEvent } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
 import type { Client } from "@/lib/clients";
 import type { Resource } from "@/lib/resources";
+import { useModalClose } from "@/components/modal";
 import { createBookingAction } from "./actions";
 import { initialBookingFormState } from "./booking-form-state";
 
@@ -17,7 +19,9 @@ function FieldError({ message }: { message?: string }) {
     return null;
   }
 
-  return <p className="mt-1.5 text-[12px] leading-4 text-light-error">{message}</p>;
+  return (
+    <p className="mt-1.5 text-[12px] leading-4 text-light-error">{message}</p>
+  );
 }
 
 type BookingFormProps = {
@@ -42,21 +46,63 @@ export default function BookingForm({
   );
 
   const formRef = useRef<HTMLFormElement>(null);
+  const endDateRef = useRef<HTMLInputElement>(null);
+  const [touched, setTouched] = useState<Record<string, boolean>>({});
+  const closeModal = useModalClose();
 
   useEffect(() => {
     if (state.status === "success") {
       formRef.current?.reset();
+
+      if (endDateRef.current) {
+        endDateRef.current.min = today;
+      }
+
       toast.success(state.message ?? notifications("bookingCreated"));
+      closeModal();
     } else if (state.status === "error" && state.message) {
       toast.error(state.message);
     }
-  }, [state, notifications]);
+  }, [state, notifications, today, closeModal]);
 
   const missingData = resources.length === 0 || clients.length === 0;
   const fieldErrors = state.fieldErrors;
 
+  function markTouched(name: string) {
+    setTouched((prev) => (prev[name] ? prev : { ...prev, [name]: true }));
+  }
+
+  // Hide a field's message as soon as the user edits it; it reappears on the
+  // next submit if the value is still invalid.
+  function errorFor(name: string): string | undefined {
+    return touched[name] ? undefined : fieldErrors[name];
+  }
+
+  // Keep the range logical: the end date can never precede the start date.
+  function handleStartChange(event: ChangeEvent<HTMLInputElement>) {
+    const value = event.target.value;
+    const endInput = endDateRef.current;
+
+    if (endInput) {
+      endInput.min = value || today;
+
+      if (value && (!endInput.value || endInput.value < value)) {
+        endInput.value = value;
+      }
+    }
+
+    markTouched("start_date");
+    markTouched("end_date");
+  }
+
   return (
-    <form ref={formRef} action={formAction} className="space-y-4">
+    <form
+      ref={formRef}
+      action={formAction}
+      noValidate
+      onSubmit={() => setTouched({})}
+      className="space-y-4"
+    >
       <input type="hidden" name="locale" value={locale} />
 
       <div className="grid gap-4 sm:grid-cols-2">
@@ -72,6 +118,7 @@ export default function BookingForm({
             id="resource_id"
             name="resource_id"
             defaultValue=""
+            onChange={() => markTouched("resource_id")}
             className={inputClass}
           >
             <option value="">{t("selectResource")}</option>
@@ -88,7 +135,7 @@ export default function BookingForm({
             ))}
           </select>
 
-          <FieldError message={fieldErrors.resource_id} />
+          <FieldError message={errorFor("resource_id")} />
         </div>
 
         <div>
@@ -103,6 +150,7 @@ export default function BookingForm({
             id="client_id"
             name="client_id"
             defaultValue=""
+            onChange={() => markTouched("client_id")}
             className={inputClass}
           >
             <option value="">{t("selectClient")}</option>
@@ -114,7 +162,7 @@ export default function BookingForm({
             ))}
           </select>
 
-          <FieldError message={fieldErrors.client_id} />
+          <FieldError message={errorFor("client_id")} />
         </div>
 
         <div>
@@ -130,10 +178,11 @@ export default function BookingForm({
             name="start_date"
             type="date"
             min={today}
+            onChange={handleStartChange}
             className={inputClass}
           />
 
-          <FieldError message={fieldErrors.start_date} />
+          <FieldError message={errorFor("start_date")} />
         </div>
 
         <div>
@@ -145,14 +194,16 @@ export default function BookingForm({
           </label>
 
           <input
+            ref={endDateRef}
             id="end_date"
             name="end_date"
             type="date"
             min={today}
+            onChange={() => markTouched("end_date")}
             className={inputClass}
           />
 
-          <FieldError message={fieldErrors.end_date} />
+          <FieldError message={errorFor("end_date")} />
         </div>
       </div>
 
@@ -170,9 +221,10 @@ export default function BookingForm({
           rows={2}
           className={inputClass}
           placeholder={t("notesPlaceholder")}
+          onChange={() => markTouched("notes")}
         />
 
-        <FieldError message={fieldErrors.notes} />
+        <FieldError message={errorFor("notes")} />
       </div>
 
       {missingData && (
@@ -184,7 +236,10 @@ export default function BookingForm({
         disabled={isPending || missingData}
         className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded bg-light-primary text-light-on-primary text-[14px] font-medium leading-5 hover:bg-light-primary-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
       >
-        <span className="material-symbols-outlined text-[18px]" aria-hidden="true">
+        <span
+          className="material-symbols-outlined text-[18px]"
+          aria-hidden="true"
+        >
           add
         </span>
         {isPending ? t("creating") : t("create")}

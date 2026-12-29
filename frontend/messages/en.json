@@ -24,13 +24,28 @@
     "unassigned": "Unassigned",
     "noClient": "No client",
     "tryAgain": "Try again",
-    "genericError": "Something went wrong while fetching your data. Please try again."
+    "genericError": "Something went wrong while fetching your data. Please try again.",
+    "close": "Close",
+    "search": "Search",
+    "noResults": "No matching results.",
+    "filterAll": "All",
+    "rowsPerPage": "Rows per page",
+    "pageInfo": "Page {page} of {count}",
+    "previousPage": "Previous page",
+    "nextPage": "Next page",
+    "clear": "Clear",
+    "deleteConfirmMessage": "Delete \"{name}\"? This action cannot be undone.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "optional": "Optional"
   },
   "Nav": {
     "dashboard": "Dashboard",
     "bookings": "Bookings",
     "resources": "Resources",
-    "clients": "Clients"
+    "clients": "Clients",
+    "staff": "Team",
+    "profile": "My profile"
   },
   "Status": {
     "pending": "Pending",
@@ -43,7 +58,10 @@
   "Auth": {
     "signOut": "Sign out",
     "signingOut": "Signing out...",
-    "logoutError": "Unable to log out. Please try again."
+    "logoutError": "Unable to log out. Please try again.",
+    "logoutConfirmTitle": "Sign out?",
+    "logoutConfirmMessage": "You'll need to sign in again to access your workspace.",
+    "signedOut": "You've been signed out."
   },
   "Login": {
     "title": "SaaS Booking Starter",
@@ -65,7 +83,8 @@
     "previewDescription": "Every company operates in its own secure environment for vehicles, tours, or meeting rooms.",
     "localesLabel": "Supported locales",
     "errorGeneric": "Unable to sign in.",
-    "errorNetwork": "Unable to connect. Please try again."
+    "errorNetwork": "Unable to connect. Please try again.",
+    "signedIn": "Signed in successfully."
   },
   "Dashboard": {
     "metaTitle": "Dashboard",
@@ -112,14 +131,18 @@
     "viewCalendar": "Calendar",
     "viewAria": "Bookings view",
     "statusActions": "Status / Actions",
-    "empty": "No bookings yet. Create the first one using the form.",
+    "searchPlaceholder": "Search bookings...",
+    "empty": "No bookings yet. Create the first one with the New booking button.",
     "bookedDays": "{count} booked {count, plural, one {day} other {days}}",
     "today": "Today",
     "previousMonth": "Previous month",
     "nextMonth": "Next month",
     "more": "+{count} more",
     "changeStatus": "Change booking status",
-    "errorTitle": "We couldn't load your bookings"
+    "errorTitle": "We couldn't load your bookings",
+    "deleteTitle": "Delete booking",
+    "month": "Month",
+    "year": "Year"
   },
   "Clients": {
     "metaTitle": "Clients",
@@ -132,8 +155,11 @@
     "emailPlaceholder": "jane@example.com",
     "creating": "Creating client...",
     "create": "Create client",
-    "empty": "No clients yet. Add the first one using the form.",
-    "errorTitle": "We couldn't load your clients"
+    "searchPlaceholder": "Search clients...",
+    "empty": "No clients yet. Add the first one with the New client button.",
+    "errorTitle": "We couldn't load your clients",
+    "editTitle": "Edit client",
+    "deleteTitle": "Delete client"
   },
   "Resources": {
     "metaTitle": "Resources",
@@ -146,8 +172,75 @@
     "pricePlaceholder": "0.00",
     "creating": "Creating resource...",
     "create": "Create resource",
-    "empty": "No resources yet. Add the first one using the form.",
-    "errorTitle": "We couldn't load your resources"
+    "searchPlaceholder": "Search resources...",
+    "empty": "No resources yet. Add the first one with the New resource button.",
+    "errorTitle": "We couldn't load your resources",
+    "editTitle": "Edit resource",
+    "deleteTitle": "Delete resource"
+  },
+  "Roles": {
+    "admin": "Admin",
+    "manager": "Manager",
+    "staff": "Staff"
+  },
+  "Staff": {
+    "metaTitle": "Team",
+    "title": "Team & staff",
+    "intro": "Create and manage the people who can access your workspace.",
+    "allMembers": "All members",
+    "newMember": "New member",
+    "namePlaceholder": "e.g. Jane Cooper",
+    "emailPlaceholder": "jane@company.com",
+    "role": "Role",
+    "password": "Password",
+    "passwordPlaceholder": "At least 8 characters",
+    "passwordOptional": "Optional",
+    "passwordHint": "Leave blank to keep the current password.",
+    "creating": "Creating member...",
+    "create": "Create member",
+    "searchPlaceholder": "Search team...",
+    "empty": "No team members yet. Add the first one with the New member button.",
+    "errorTitle": "We couldn't load your team",
+    "editTitle": "Edit member",
+    "deleteTitle": "Delete member",
+    "you": "You",
+    "selfLocked": "You can't edit or remove your own account here",
+    "permissions": "Permissions",
+    "permissionsHint": "Choose what this member can do inside the workspace.",
+    "adminFullAccess": "Administrators always have full access."
+  },
+  "Permissions": {
+    "module": "Module",
+    "read": "Read",
+    "create": "Create",
+    "update": "Edit",
+    "delete": "Delete",
+    "clients": "Clients",
+    "resources": "Resources",
+    "bookings": "Bookings"
+  },
+  "Profile": {
+    "metaTitle": "My profile",
+    "title": "My profile",
+    "intro": "Manage your personal details and account password.",
+    "accountTitle": "Account information",
+    "accountHint": "Your name is shown across the workspace. Your email is used to sign in and is managed by an administrator.",
+    "name": "Full name",
+    "namePlaceholder": "Your full name",
+    "email": "Email address",
+    "emailLocked": "Your email cannot be changed here.",
+    "role": "Role",
+    "passwordTitle": "Change password",
+    "passwordHint": "Choose a strong password you don't use elsewhere. You'll stay signed in on this device.",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "currentPlaceholder": "Enter your current password",
+    "newPlaceholder": "At least 8 characters",
+    "confirmPlaceholder": "Re-enter the new password",
+    "updating": "Updating...",
+    "updatePassword": "Update password",
+    "errorTitle": "We couldn't load your profile"
   },
   "Validation": {
     "chooseResource": "Please choose a resource.",
@@ -162,7 +255,13 @@
     "invalidEmail": "Enter a valid email address.",
     "enterPrice": "Please enter a daily price.",
     "priceMin": "Enter a price of 0 or more.",
-    "invalidStatus": "Choose a valid status."
+    "invalidStatus": "Choose a valid status.",
+    "enterEmail": "Please enter an email address.",
+    "chooseRole": "Please choose a role.",
+    "enterPassword": "Please enter a password.",
+    "passwordMin": "The password must be at least 8 characters.",
+    "passwordMismatch": "The password confirmation does not match.",
+    "enterCurrentPassword": "Please enter your current password."
   },
   "Notifications": {
     "bookingCreated": "Booking created successfully.",
@@ -183,6 +282,16 @@
     "resourceUpdated": "Resource updated.",
     "resourceUpdateFailed": "Unable to update the resource.",
     "resourceDeleted": "Resource deleted.",
-    "resourceDeleteFailed": "Unable to delete the resource."
+    "resourceDeleteFailed": "Unable to delete the resource.",
+    "userCreated": "Team member created successfully.",
+    "userCreateFailed": "Unable to create the team member. Please try again.",
+    "userUpdated": "Team member updated.",
+    "userUpdateFailed": "Unable to update the team member.",
+    "userDeleted": "Team member deleted.",
+    "userDeleteFailed": "Unable to delete the team member.",
+    "profileUpdated": "Profile updated.",
+    "profileUpdateFailed": "Unable to update your profile.",
+    "passwordUpdated": "Password updated.",
+    "passwordUpdateFailed": "Unable to update your password."
   }
 }

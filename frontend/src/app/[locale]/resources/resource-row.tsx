@@ -4,173 +4,87 @@ import { useState, useTransition } from "react";
 import { useLocale, useTranslations } from "next-intl";
 import { toast } from "react-toastify";
 
+import ConfirmDialog from "@/components/confirm-dialog";
 import type { Resource, ResourceStatus } from "@/lib/resources";
-import { deleteResourceAction, updateResourceAction } from "./actions";
+import { deleteResourceAction } from "./actions";
+import ResourceEditDialog from "./resource-edit-dialog";
 
 const statusStyles: Record<ResourceStatus, string> = {
   available: "bg-success-container text-on-success-container",
   maintenance: "bg-warning-container text-on-warning-container",
 };
 
-const cellInputClass =
-  "w-full rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[14px] leading-5 text-light-on-surface focus:border-light-primary focus:ring-1 focus:ring-light-primary outline-none transition-colors";
+const deleteButtonClass =
+  "inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface transition-colors hover:border-light-error hover:bg-light-error-container hover:text-light-on-error-container disabled:cursor-not-allowed disabled:opacity-60";
 
-const saveButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded bg-light-primary px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-primary hover:bg-light-primary-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
-
-const ghostButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface hover:bg-light-surface-container-low transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
-
-const dangerButtonClass =
-  "inline-flex items-center justify-center gap-2 rounded bg-light-error px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-error hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed";
-
-function FieldError({ message }: { message?: string }) {
-  if (!message) {
-    return null;
-  }
-
-  return (
-    <p className="mt-1 text-[12px] leading-4 text-light-error">{message}</p>
-  );
-}
-
-export default function ResourceRow({
-  resource,
-  canManage,
-}: {
-  resource: Resource;
-  canManage: boolean;
-}) {
+function ResourceDeleteButton({ resource }: { resource: Resource }) {
   const c = useTranslations("Common");
-  const s = useTranslations("Status");
   const t = useTranslations("Resources");
   const locale = useLocale();
-  const priceFormatter = new Intl.NumberFormat(`${locale}-u-nu-latn`, {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  });
 
+  const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
-  const [editing, setEditing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
-  const [fieldErrors, setFieldErrors] = useState<Record<string, string>>({});
 
-  const [name, setName] = useState(resource.name);
-  const [price, setPrice] = useState(resource.price_per_day);
-  const [status, setStatus] = useState<ResourceStatus>(resource.status);
-
-  function resetEdits() {
-    setName(resource.name);
-    setPrice(resource.price_per_day);
-    setStatus(resource.status);
-    setFieldErrors({});
-  }
-
-  function handleCancel() {
-    resetEdits();
-    setEditing(false);
-  }
-
-  function handleSave() {
-    setFieldErrors({});
-
-    startTransition(async () => {
-      const result = await updateResourceAction(locale, resource.id, {
-        name,
-        price,
-        status,
-      });
-
-      if (result.status === "error") {
-        setFieldErrors(result.fieldErrors);
-        toast.error(result.message);
-        return;
-      }
-
-      toast.success(result.message);
-      setEditing(false);
-    });
-  }
-
-  function handleDelete() {
+  function handleConfirm() {
     startTransition(async () => {
       const result = await deleteResourceAction(locale, resource.id);
 
       if (result.status === "error") {
         toast.error(result.message);
-        setConfirming(false);
         return;
       }
 
       toast.success(result.message);
+      setOpen(false);
     });
   }
 
-  if (editing) {
-    return (
-      <tr className="border-t border-light-outline-variant">
-        <td className="px-4 py-3 align-top">
-          <input
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            aria-label={c("name")}
-            className={cellInputClass}
-          />
-          <FieldError message={fieldErrors.name} />
-        </td>
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={c("delete")}
+        title={c("delete")}
+        className={deleteButtonClass}
+      >
+        <span
+          className="material-symbols-outlined text-[18px]"
+          aria-hidden="true"
+        >
+          delete
+        </span>
+      </button>
 
-        <td className="px-4 py-3 align-top">
-          <select
-            value={status}
-            onChange={(event) =>
-              setStatus(event.target.value as ResourceStatus)
-            }
-            aria-label={c("status")}
-            className={cellInputClass}
-          >
-            <option value="available">{s("available")}</option>
-            <option value="maintenance">{s("maintenance")}</option>
-          </select>
-          <FieldError message={fieldErrors.status} />
-        </td>
+      <ConfirmDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title={t("deleteTitle")}
+        subject={resource.name}
+        confirmLabel={c("delete")}
+        pending={isPending}
+        onConfirm={handleConfirm}
+      />
+    </>
+  );
+}
 
-        <td className="px-4 py-3 align-top">
-          <input
-            type="number"
-            min="0"
-            step="0.01"
-            value={price}
-            onChange={(event) => setPrice(event.target.value)}
-            aria-label={t("pricePerDay")}
-            className={`${cellInputClass} text-end`}
-          />
-          <FieldError message={fieldErrors.price_per_day} />
-        </td>
-
-        <td className="px-4 py-3">
-          <div className="flex items-center justify-end gap-1.5">
-            <button
-              type="button"
-              onClick={handleSave}
-              disabled={isPending}
-              className={saveButtonClass}
-            >
-              {isPending ? c("saving") : c("save")}
-            </button>
-
-            <button
-              type="button"
-              onClick={handleCancel}
-              disabled={isPending}
-              className={ghostButtonClass}
-            >
-              {c("cancel")}
-            </button>
-          </div>
-        </td>
-      </tr>
-    );
-  }
+export default function ResourceRow({
+  resource,
+  canUpdate,
+  canDelete,
+}: {
+  resource: Resource;
+  canUpdate: boolean;
+  canDelete: boolean;
+}) {
+  const s = useTranslations("Status");
+  const locale = useLocale();
+  const showActions = canUpdate || canDelete;
+  const priceFormatter = new Intl.NumberFormat(`${locale}-u-nu-latn`, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 
   return (
     <tr className="border-t border-light-outline-variant hover:bg-light-surface-container-low transition-colors">
@@ -190,52 +104,12 @@ export default function ResourceRow({
         {priceFormatter.format(Number(resource.price_per_day))}
       </td>
 
-      {canManage && (
+      {showActions && (
         <td className="px-4 py-3">
-          {confirming ? (
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={handleDelete}
-                disabled={isPending}
-                className={dangerButtonClass}
-              >
-                {isPending ? c("deleting") : c("confirm")}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setConfirming(false)}
-                disabled={isPending}
-                className={ghostButtonClass}
-              >
-                {c("cancel")}
-              </button>
-            </div>
-          ) : (
-            <div className="flex items-center justify-end gap-1.5">
-              <button
-                type="button"
-                onClick={() => {
-                  setFieldErrors({});
-                  setEditing(true);
-                }}
-                disabled={isPending}
-                className={ghostButtonClass}
-              >
-                {c("edit")}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setConfirming(true)}
-                disabled={isPending}
-                className="inline-flex items-center justify-center gap-2 rounded border border-light-outline-variant bg-light-surface-container-lowest px-2.5 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface hover:border-light-error hover:bg-light-error-container hover:text-light-on-error-container transition-colors cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed"
-              >
-                {c("delete")}
-              </button>
-            </div>
-          )}
+          <div className="flex items-center justify-end gap-1.5">
+            {canUpdate && <ResourceEditDialog resource={resource} />}
+            {canDelete && <ResourceDeleteButton resource={resource} />}
+          </div>
         </td>
       )}
     </tr>

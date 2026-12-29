@@ -24,13 +24,28 @@
     "unassigned": "Non attribué",
     "noClient": "Aucun client",
     "tryAgain": "Réessayer",
-    "genericError": "Une erreur s'est produite lors du chargement de vos données. Veuillez réessayer."
+    "genericError": "Une erreur s'est produite lors du chargement de vos données. Veuillez réessayer.",
+    "close": "Fermer",
+    "search": "Rechercher",
+    "noResults": "Aucun résultat correspondant.",
+    "filterAll": "Tous",
+    "rowsPerPage": "Lignes par page",
+    "pageInfo": "Page {page} sur {count}",
+    "previousPage": "Page précédente",
+    "nextPage": "Page suivante",
+    "clear": "Effacer",
+    "deleteConfirmMessage": "Supprimer « {name} » ? Cette action est irréversible.",
+    "showPassword": "Afficher le mot de passe",
+    "hidePassword": "Masquer le mot de passe",
+    "optional": "Facultatif"
   },
   "Nav": {
     "dashboard": "Tableau de bord",
     "bookings": "Réservations",
     "resources": "Ressources",
-    "clients": "Clients"
+    "clients": "Clients",
+    "staff": "Équipe",
+    "profile": "Mon profil"
   },
   "Status": {
     "pending": "En attente",
@@ -43,7 +58,10 @@
   "Auth": {
     "signOut": "Se déconnecter",
     "signingOut": "Déconnexion...",
-    "logoutError": "Impossible de se déconnecter. Veuillez réessayer."
+    "logoutError": "Impossible de se déconnecter. Veuillez réessayer.",
+    "logoutConfirmTitle": "Se déconnecter ?",
+    "logoutConfirmMessage": "Vous devrez vous reconnecter pour accéder à votre espace de travail.",
+    "signedOut": "Vous avez été déconnecté."
   },
   "Login": {
     "title": "SaaS Booking Starter",
@@ -65,7 +83,8 @@
     "previewDescription": "Chaque entreprise évolue dans son propre environnement sécurisé pour véhicules, circuits ou salles de réunion.",
     "localesLabel": "Langues prises en charge",
     "errorGeneric": "Impossible de se connecter.",
-    "errorNetwork": "Impossible de se connecter au serveur. Veuillez réessayer."
+    "errorNetwork": "Impossible de se connecter au serveur. Veuillez réessayer.",
+    "signedIn": "Connexion réussie."
   },
   "Dashboard": {
     "metaTitle": "Tableau de bord",
@@ -112,14 +131,18 @@
     "viewCalendar": "Calendrier",
     "viewAria": "Affichage des réservations",
     "statusActions": "Statut / Actions",
-    "empty": "Aucune réservation pour le moment. Créez la première à l'aide du formulaire.",
+    "searchPlaceholder": "Rechercher des réservations...",
+    "empty": "Aucune réservation pour le moment. Créez la première avec le bouton Nouvelle réservation.",
     "bookedDays": "{count} {count, plural, one {jour réservé} other {jours réservés}}",
     "today": "Aujourd'hui",
     "previousMonth": "Mois précédent",
     "nextMonth": "Mois suivant",
     "more": "+{count} de plus",
     "changeStatus": "Modifier le statut de la réservation",
-    "errorTitle": "Impossible de charger vos réservations"
+    "errorTitle": "Impossible de charger vos réservations",
+    "deleteTitle": "Supprimer la réservation",
+    "month": "Mois",
+    "year": "Année"
   },
   "Clients": {
     "metaTitle": "Clients",
@@ -132,8 +155,11 @@
     "emailPlaceholder": "jane@example.com",
     "creating": "Création du client...",
     "create": "Créer le client",
-    "empty": "Aucun client pour le moment. Ajoutez le premier à l'aide du formulaire.",
-    "errorTitle": "Impossible de charger vos clients"
+    "searchPlaceholder": "Rechercher des clients...",
+    "empty": "Aucun client pour le moment. Ajoutez le premier avec le bouton Nouveau client.",
+    "errorTitle": "Impossible de charger vos clients",
+    "editTitle": "Modifier le client",
+    "deleteTitle": "Supprimer le client"
   },
   "Resources": {
     "metaTitle": "Ressources",
@@ -146,8 +172,75 @@
     "pricePlaceholder": "0,00",
     "creating": "Création de la ressource...",
     "create": "Créer la ressource",
-    "empty": "Aucune ressource pour le moment. Ajoutez la première à l'aide du formulaire.",
-    "errorTitle": "Impossible de charger vos ressources"
+    "searchPlaceholder": "Rechercher des ressources...",
+    "empty": "Aucune ressource pour le moment. Ajoutez la première avec le bouton Nouvelle ressource.",
+    "errorTitle": "Impossible de charger vos ressources",
+    "editTitle": "Modifier la ressource",
+    "deleteTitle": "Supprimer la ressource"
+  },
+  "Roles": {
+    "admin": "Administrateur",
+    "manager": "Gestionnaire",
+    "staff": "Personnel"
+  },
+  "Staff": {
+    "metaTitle": "Équipe",
+    "title": "Équipe et personnel",
+    "intro": "Créez et gérez les personnes qui peuvent accéder à votre espace de travail.",
+    "allMembers": "Tous les membres",
+    "newMember": "Nouveau membre",
+    "namePlaceholder": "ex. Jane Cooper",
+    "emailPlaceholder": "jane@entreprise.com",
+    "role": "Rôle",
+    "password": "Mot de passe",
+    "passwordPlaceholder": "Au moins 8 caractères",
+    "passwordOptional": "Facultatif",
+    "passwordHint": "Laissez vide pour conserver le mot de passe actuel.",
+    "creating": "Création du membre...",
+    "create": "Créer le membre",
+    "searchPlaceholder": "Rechercher dans l'équipe...",
+    "empty": "Aucun membre pour le moment. Ajoutez le premier avec le bouton Nouveau membre.",
+    "errorTitle": "Impossible de charger votre équipe",
+    "editTitle": "Modifier le membre",
+    "deleteTitle": "Supprimer le membre",
+    "you": "Vous",
+    "selfLocked": "Vous ne pouvez pas modifier ni supprimer votre propre compte ici",
+    "permissions": "Autorisations",
+    "permissionsHint": "Choisissez ce que ce membre peut faire dans l'espace de travail.",
+    "adminFullAccess": "Les administrateurs ont toujours un accès complet."
+  },
+  "Permissions": {
+    "module": "Module",
+    "read": "Lecture",
+    "create": "Création",
+    "update": "Modification",
+    "delete": "Suppression",
+    "clients": "Clients",
+    "resources": "Ressources",
+    "bookings": "Réservations"
+  },
+  "Profile": {
+    "metaTitle": "Mon profil",
+    "title": "Mon profil",
+    "intro": "Gérez vos informations personnelles et le mot de passe de votre compte.",
+    "accountTitle": "Informations du compte",
+    "accountHint": "Votre nom est affiché dans tout l'espace de travail. Votre e-mail sert à vous connecter et est géré par un administrateur.",
+    "name": "Nom complet",
+    "namePlaceholder": "Votre nom complet",
+    "email": "Adresse e-mail",
+    "emailLocked": "Votre e-mail ne peut pas être modifié ici.",
+    "role": "Rôle",
+    "passwordTitle": "Changer le mot de passe",
+    "passwordHint": "Choisissez un mot de passe fort que vous n'utilisez pas ailleurs. Vous resterez connecté sur cet appareil.",
+    "currentPassword": "Mot de passe actuel",
+    "newPassword": "Nouveau mot de passe",
+    "confirmPassword": "Confirmer le nouveau mot de passe",
+    "currentPlaceholder": "Saisissez votre mot de passe actuel",
+    "newPlaceholder": "Au moins 8 caractères",
+    "confirmPlaceholder": "Saisissez à nouveau le nouveau mot de passe",
+    "updating": "Mise à jour...",
+    "updatePassword": "Mettre à jour le mot de passe",
+    "errorTitle": "Impossible de charger votre profil"
   },
   "Validation": {
     "chooseResource": "Veuillez choisir une ressource.",
@@ -162,7 +255,13 @@
     "invalidEmail": "Saisissez une adresse e-mail valide.",
     "enterPrice": "Veuillez saisir un prix journalier.",
     "priceMin": "Saisissez un prix supérieur ou égal à 0.",
-    "invalidStatus": "Choisissez un statut valide."
+    "invalidStatus": "Choisissez un statut valide.",
+    "enterEmail": "Veuillez saisir une adresse e-mail.",
+    "chooseRole": "Veuillez choisir un rôle.",
+    "enterPassword": "Veuillez saisir un mot de passe.",
+    "passwordMin": "Le mot de passe doit contenir au moins 8 caractères.",
+    "passwordMismatch": "La confirmation du mot de passe ne correspond pas.",
+    "enterCurrentPassword": "Veuillez saisir votre mot de passe actuel."
   },
   "Notifications": {
     "bookingCreated": "Réservation créée avec succès.",
@@ -183,6 +282,16 @@
     "resourceUpdated": "Ressource mise à jour.",
     "resourceUpdateFailed": "Impossible de mettre à jour la ressource.",
     "resourceDeleted": "Ressource supprimée.",
-    "resourceDeleteFailed": "Impossible de supprimer la ressource."
+    "resourceDeleteFailed": "Impossible de supprimer la ressource.",
+    "userCreated": "Membre de l'équipe créé avec succès.",
+    "userCreateFailed": "Impossible de créer le membre de l'équipe. Veuillez réessayer.",
+    "userUpdated": "Membre de l'équipe mis à jour.",
+    "userUpdateFailed": "Impossible de mettre à jour le membre de l'équipe.",
+    "userDeleted": "Membre de l'équipe supprimé.",
+    "userDeleteFailed": "Impossible de supprimer le membre de l'équipe.",
+    "profileUpdated": "Profil mis à jour.",
+    "profileUpdateFailed": "Impossible de mettre à jour votre profil.",
+    "passwordUpdated": "Mot de passe mis à jour.",
+    "passwordUpdateFailed": "Impossible de mettre à jour votre mot de passe."
   }
 }

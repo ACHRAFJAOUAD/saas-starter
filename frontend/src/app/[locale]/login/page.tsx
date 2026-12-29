@@ -2,6 +2,7 @@
 
 import { FormEvent, useState } from "react";
 import { useTranslations } from "next-intl";
+import { toast } from "react-toastify";
 
 import BrandLogo from "@/components/brand-logo";
 import LocaleSwitcher from "@/components/locale-switcher";
@@ -76,6 +77,7 @@ export default function LoginPage() {
         return;
       }
 
+      toast.success(t("signedIn"));
       router.replace("/dashboard");
       router.refresh();
     } catch {
@@ -118,7 +120,7 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} className="flex flex-col gap-4">
+            <form onSubmit={handleLogin} noValidate className="flex flex-col gap-4">
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="email"

@@ -2,16 +2,22 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
+import { sessionExpiredHref } from "@/lib/session-redirect";
 import { getResources, type Resource } from "@/lib/resources";
+import CreateDialog from "@/components/create-dialog";
 import ResourceForm from "./resource-form";
 import ResourcesList from "./resources-list";
 
 export default async function ResourcesData({
   token,
-  canManage,
+  canCreate,
+  canUpdate,
+  canDelete,
 }: {
   token: string;
-  canManage: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
 }) {
   const t = await getTranslations("Resources");
   const c = await getTranslations("Common");
@@ -24,7 +30,7 @@ export default async function ResourcesData({
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect(`/${await getLocale()}/login`);
+      redirect(sessionExpiredHref(await getLocale()));
     }
 
     throw error;
@@ -41,27 +47,28 @@ export default async function ResourcesData({
         </p>
       </section>
 
-      {canManage && (
-        <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
-          <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
-            {t("newResource")}
-          </h2>
-
-          <ResourceForm />
-        </section>
-      )}
-
       <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6 flex flex-col gap-4">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <h2 className="text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
             {t("allResources")}
           </h2>
-          <span className="text-[11px] font-medium leading-[14px] text-light-on-surface-variant">
-            {c("total", { count: resources.length })}
-          </span>
+          <div className="flex items-center gap-3">
+            <span className="text-[11px] font-medium leading-[14px] text-light-on-surface-variant">
+              {c("total", { count: resources.length })}
+            </span>
+            {canCreate && (
+              <CreateDialog label={t("newResource")} title={t("newResource")}>
+                <ResourceForm />
+              </CreateDialog>
+            )}
+          </div>
         </div>
 
-        <ResourcesList resources={resources} canManage={canManage} />
+        <ResourcesList
+          resources={resources}
+          canUpdate={canUpdate}
+          canDelete={canDelete}
+        />
       </section>
     </div>
   );

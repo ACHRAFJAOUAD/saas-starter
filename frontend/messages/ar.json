@@ -24,13 +24,28 @@
     "unassigned": "غير مُعيَّن",
     "noClient": "لا يوجد عميل",
     "tryAgain": "إعادة المحاولة",
-    "genericError": "حدث خطأ أثناء جلب بياناتك. يرجى المحاولة مرة أخرى."
+    "genericError": "حدث خطأ أثناء جلب بياناتك. يرجى المحاولة مرة أخرى.",
+    "close": "إغلاق",
+    "search": "بحث",
+    "noResults": "لا توجد نتائج مطابقة.",
+    "filterAll": "الكل",
+    "rowsPerPage": "الصفوف لكل صفحة",
+    "pageInfo": "صفحة {page} من {count}",
+    "previousPage": "الصفحة السابقة",
+    "nextPage": "الصفحة التالية",
+    "clear": "مسح",
+    "deleteConfirmMessage": "هل تريد حذف \"{name}\"؟ لا يمكن التراجع عن هذا الإجراء.",
+    "showPassword": "إظهار كلمة المرور",
+    "hidePassword": "إخفاء كلمة المرور",
+    "optional": "اختياري"
   },
   "Nav": {
     "dashboard": "لوحة التحكم",
     "bookings": "الحجوزات",
     "resources": "الموارد",
-    "clients": "العملاء"
+    "clients": "العملاء",
+    "staff": "الفريق",
+    "profile": "ملفي الشخصي"
   },
   "Status": {
     "pending": "قيد الانتظار",
@@ -43,7 +58,10 @@
   "Auth": {
     "signOut": "تسجيل الخروج",
     "signingOut": "جارٍ تسجيل الخروج...",
-    "logoutError": "تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى."
+    "logoutError": "تعذّر تسجيل الخروج. يرجى المحاولة مرة أخرى.",
+    "logoutConfirmTitle": "تسجيل الخروج؟",
+    "logoutConfirmMessage": "ستحتاج إلى تسجيل الدخول مرة أخرى للوصول إلى مساحة عملك.",
+    "signedOut": "تم تسجيل خروجك."
   },
   "Login": {
     "title": "SaaS Booking Starter",
@@ -65,7 +83,8 @@
     "previewDescription": "تعمل كل شركة في بيئتها الآمنة الخاصة للمركبات أو الجولات أو قاعات الاجتماعات.",
     "localesLabel": "اللغات المدعومة",
     "errorGeneric": "تعذّر تسجيل الدخول.",
-    "errorNetwork": "تعذّر الاتصال. يرجى المحاولة مرة أخرى."
+    "errorNetwork": "تعذّر الاتصال. يرجى المحاولة مرة أخرى.",
+    "signedIn": "تم تسجيل الدخول بنجاح."
   },
   "Dashboard": {
     "metaTitle": "لوحة التحكم",
@@ -112,14 +131,18 @@
     "viewCalendar": "تقويم",
     "viewAria": "عرض الحجوزات",
     "statusActions": "الحالة / الإجراءات",
-    "empty": "لا توجد حجوزات بعد. أنشئ أول حجز باستخدام النموذج.",
+    "searchPlaceholder": "ابحث في الحجوزات...",
+    "empty": "لا توجد حجوزات بعد. أنشئ أول حجز باستخدام زر حجز جديد.",
     "bookedDays": "{count} {count, plural, zero {يوم محجوز} one {يوم محجوز} two {يومان محجوزان} few {أيام محجوزة} many {يومًا محجوزًا} other {يوم محجوز}}",
     "today": "اليوم",
     "previousMonth": "الشهر السابق",
     "nextMonth": "الشهر التالي",
     "more": "+{count} أخرى",
     "changeStatus": "تغيير حالة الحجز",
-    "errorTitle": "تعذّر تحميل حجوزاتك"
+    "errorTitle": "تعذّر تحميل حجوزاتك",
+    "deleteTitle": "حذف الحجز",
+    "month": "الشهر",
+    "year": "السنة"
   },
   "Clients": {
     "metaTitle": "العملاء",
@@ -132,8 +155,11 @@
     "emailPlaceholder": "jane@example.com",
     "creating": "جارٍ إنشاء العميل...",
     "create": "إنشاء العميل",
-    "empty": "لا يوجد عملاء بعد. أضف أول عميل باستخدام النموذج.",
-    "errorTitle": "تعذّر تحميل عملائك"
+    "searchPlaceholder": "ابحث في العملاء...",
+    "empty": "لا يوجد عملاء بعد. أضف أول عميل باستخدام زر عميل جديد.",
+    "errorTitle": "تعذّر تحميل عملائك",
+    "editTitle": "تعديل العميل",
+    "deleteTitle": "حذف العميل"
   },
   "Resources": {
     "metaTitle": "الموارد",
@@ -146,8 +172,75 @@
     "pricePlaceholder": "0.00",
     "creating": "جارٍ إنشاء المورد...",
     "create": "إنشاء المورد",
-    "empty": "لا توجد موارد بعد. أضف أول مورد باستخدام النموذج.",
-    "errorTitle": "تعذّر تحميل مواردك"
+    "searchPlaceholder": "ابحث في الموارد...",
+    "empty": "لا توجد موارد بعد. أضف أول مورد باستخدام زر مورد جديد.",
+    "errorTitle": "تعذّر تحميل مواردك",
+    "editTitle": "تعديل المورد",
+    "deleteTitle": "حذف المورد"
+  },
+  "Roles": {
+    "admin": "مشرف",
+    "manager": "مدير",
+    "staff": "موظف"
+  },
+  "Staff": {
+    "metaTitle": "الفريق",
+    "title": "الفريق والموظفون",
+    "intro": "أنشئ وأدِر الأشخاص الذين يمكنهم الوصول إلى مساحة عملك.",
+    "allMembers": "كل الأعضاء",
+    "newMember": "عضو جديد",
+    "namePlaceholder": "مثال: جين كوبر",
+    "emailPlaceholder": "jane@company.com",
+    "role": "الدور",
+    "password": "كلمة المرور",
+    "passwordPlaceholder": "8 أحرف على الأقل",
+    "passwordOptional": "اختياري",
+    "passwordHint": "اتركه فارغًا للاحتفاظ بكلمة المرور الحالية.",
+    "creating": "جارٍ إنشاء العضو...",
+    "create": "إنشاء العضو",
+    "searchPlaceholder": "ابحث في الفريق...",
+    "empty": "لا يوجد أعضاء بعد. أضف أول عضو باستخدام زر عضو جديد.",
+    "errorTitle": "تعذّر تحميل فريقك",
+    "editTitle": "تعديل العضو",
+    "deleteTitle": "حذف العضو",
+    "you": "أنت",
+    "selfLocked": "لا يمكنك تعديل أو حذف حسابك الخاص من هنا",
+    "permissions": "الصلاحيات",
+    "permissionsHint": "اختر ما يمكن لهذا العضو القيام به داخل مساحة العمل.",
+    "adminFullAccess": "يمتلك المسؤولون دائمًا صلاحيات كاملة."
+  },
+  "Permissions": {
+    "module": "الوحدة",
+    "read": "قراءة",
+    "create": "إنشاء",
+    "update": "تعديل",
+    "delete": "حذف",
+    "clients": "العملاء",
+    "resources": "الموارد",
+    "bookings": "الحجوزات"
+  },
+  "Profile": {
+    "metaTitle": "ملفي الشخصي",
+    "title": "ملفي الشخصي",
+    "intro": "أدِر بياناتك الشخصية وكلمة مرور حسابك.",
+    "accountTitle": "معلومات الحساب",
+    "accountHint": "يظهر اسمك في كل مساحة العمل. يُستخدم بريدك الإلكتروني لتسجيل الدخول ويتم إدارته من قِبل المشرف.",
+    "name": "الاسم الكامل",
+    "namePlaceholder": "اسمك الكامل",
+    "email": "البريد الإلكتروني",
+    "emailLocked": "لا يمكن تغيير بريدك الإلكتروني من هنا.",
+    "role": "الدور",
+    "passwordTitle": "تغيير كلمة المرور",
+    "passwordHint": "اختر كلمة مرور قوية لا تستخدمها في مكان آخر. ستبقى مسجّل الدخول على هذا الجهاز.",
+    "currentPassword": "كلمة المرور الحالية",
+    "newPassword": "كلمة المرور الجديدة",
+    "confirmPassword": "تأكيد كلمة المرور الجديدة",
+    "currentPlaceholder": "أدخل كلمة المرور الحالية",
+    "newPlaceholder": "8 أحرف على الأقل",
+    "confirmPlaceholder": "أعد إدخال كلمة المرور الجديدة",
+    "updating": "جارٍ التحديث...",
+    "updatePassword": "تحديث كلمة المرور",
+    "errorTitle": "تعذّر تحميل ملفك الشخصي"
   },
   "Validation": {
     "chooseResource": "يرجى اختيار مورد.",
@@ -162,7 +255,13 @@
     "invalidEmail": "أدخل بريدًا إلكترونيًا صالحًا.",
     "enterPrice": "يرجى إدخال سعر يومي.",
     "priceMin": "أدخل سعرًا قدره 0 أو أكثر.",
-    "invalidStatus": "اختر حالة صالحة."
+    "invalidStatus": "اختر حالة صالحة.",
+    "enterEmail": "يرجى إدخال بريد إلكتروني.",
+    "chooseRole": "يرجى اختيار دور.",
+    "enterPassword": "يرجى إدخال كلمة مرور.",
+    "passwordMin": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل.",
+    "passwordMismatch": "تأكيد كلمة المرور غير مطابق.",
+    "enterCurrentPassword": "يرجى إدخال كلمة مرورك الحالية."
   },
   "Notifications": {
     "bookingCreated": "تم إنشاء الحجز بنجاح.",
@@ -183,6 +282,16 @@
     "resourceUpdated": "تم تحديث المورد.",
     "resourceUpdateFailed": "تعذّر تحديث المورد.",
     "resourceDeleted": "تم حذف المورد.",
-    "resourceDeleteFailed": "تعذّر حذف المورد."
+    "resourceDeleteFailed": "تعذّر حذف المورد.",
+    "userCreated": "تم إنشاء عضو الفريق بنجاح.",
+    "userCreateFailed": "تعذّر إنشاء عضو الفريق. يرجى المحاولة مرة أخرى.",
+    "userUpdated": "تم تحديث عضو الفريق.",
+    "userUpdateFailed": "تعذّر تحديث عضو الفريق.",
+    "userDeleted": "تم حذف عضو الفريق.",
+    "userDeleteFailed": "تعذّر حذف عضو الفريق.",
+    "profileUpdated": "تم تحديث الملف الشخصي.",
+    "profileUpdateFailed": "تعذّر تحديث ملفك الشخصي.",
+    "passwordUpdated": "تم تحديث كلمة المرور.",
+    "passwordUpdateFailed": "تعذّر تحديث كلمة المرور."
   }
 }

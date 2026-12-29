@@ -2,9 +2,11 @@ import { getLocale, getTranslations } from "next-intl/server";
 import { redirect } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
+import { sessionExpiredHref } from "@/lib/session-redirect";
 import { type BookingRecord, getBookings } from "@/lib/bookings";
 import { type Client, getClients } from "@/lib/clients";
 import { getResources, type Resource } from "@/lib/resources";
+import CreateDialog from "@/components/create-dialog";
 import BookingForm from "./booking-form";
 import BookingsBoard from "./bookings-board";
 
@@ -15,14 +17,20 @@ function getToday(): string {
 
 export default async function BookingsData({
   token,
-  canManage,
+  canCreate,
+  canUpdate,
+  canDelete,
   view,
   month,
+  openCreate,
 }: {
   token: string;
-  canManage: boolean;
+  canCreate: boolean;
+  canUpdate: boolean;
+  canDelete: boolean;
   view: "list" | "calendar";
   month: string;
+  openCreate: boolean;
 }) {
   const t = await getTranslations("Bookings");
   let bookings: BookingRecord[];
@@ -30,17 +38,19 @@ export default async function BookingsData({
   let clients: Client[];
 
   try {
+    // The resource and client lists are only needed for the create form, so
+    // members who cannot create bookings never request them (and never 403).
     [bookings, resources, clients] = await Promise.all([
       getBookings(token),
-      getResources(token),
-      getClients(token),
+      canCreate ? getResources(token) : Promise.resolve([]),
+      canCreate ? getClients(token) : Promise.resolve([]),
     ]);
   } catch (error) {
     if (
       error instanceof ApiError &&
       (error.status === 401 || error.status === 403)
     ) {
-      redirect(`/${await getLocale()}/login`);
+      redirect(sessionExpiredHref(await getLocale()));
     }
 
     throw error;
@@ -49,29 +59,36 @@ export default async function BookingsData({
   return (
     <div className="flex flex-col gap-6">
       <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
-        <h1 className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface font-headline">
-          {t("title")}
-        </h1>
-        <p className="mt-2 text-[14px] leading-5 text-light-on-surface-variant">
-          {t("intro")}
-        </p>
-      </section>
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <h1 className="text-[24px] font-bold leading-8 tracking-tight text-light-on-surface font-headline">
+              {t("title")}
+            </h1>
+            <p className="mt-2 text-[14px] leading-5 text-light-on-surface-variant">
+              {t("intro")}
+            </p>
+          </div>
 
-      <section className="bg-light-surface-container-lowest border border-light-outline-variant rounded-md p-6">
-        <h2 className="mb-4 text-[16px] font-semibold leading-6 text-light-on-surface font-headline">
-          {t("newBooking")}
-        </h2>
-
-        <BookingForm
-          resources={resources}
-          clients={clients}
-          today={getToday()}
-        />
+          {canCreate && (
+            <CreateDialog
+              label={t("newBooking")}
+              title={t("newBooking")}
+              defaultOpen={openCreate}
+            >
+              <BookingForm
+                resources={resources}
+                clients={clients}
+                today={getToday()}
+              />
+            </CreateDialog>
+          )}
+        </div>
       </section>
 
       <BookingsBoard
         bookings={bookings}
-        canManage={canManage}
+        canUpdate={canUpdate}
+        canDelete={canDelete}
         initialView={view}
         initialMonth={month}
       />

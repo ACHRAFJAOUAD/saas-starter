@@ -73,6 +73,12 @@ export async function POST(request: NextRequest) {
         email: result.user.email,
         role: result.user.role,
         tenant_id: result.user.tenant_id,
+        permissions: Array.isArray(result.user.permissions)
+          ? result.user.permissions.filter(
+              (permission: unknown): permission is string =>
+                typeof permission === "string",
+            )
+          : [],
       },
     });
 

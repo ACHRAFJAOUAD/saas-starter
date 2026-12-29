@@ -19,17 +19,22 @@ export default async function DashboardPage() {
   const { user } = session;
 
   return (
-    <div className="flex min-h-screen bg-light-surface">
+    <div className="flex h-screen overflow-hidden bg-light-surface">
       <AppSidebar
         name={user.name}
         email={user.email}
         role={user.role}
+        permissions={user.permissions}
       />
 
-      {/* Main column — offset on mobile for top bar + bottom nav */}
-      <div className="flex-1 flex flex-col min-w-0 pt-14 pb-16 lg:pt-0 lg:pb-0">
+      {/* Main column — scrolls independently so the sidebar stays fixed */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-y-auto pt-14 pb-16 lg:pt-0 lg:pb-0">
         <Suspense fallback={<DashboardSkeleton />}>
-          <DashboardData token={session.token} userName={user.name} />
+          <DashboardData
+            token={session.token}
+            userName={user.name}
+            permissions={user.permissions}
+          />
         </Suspense>
       </div>
     </div>

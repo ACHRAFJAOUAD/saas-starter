@@ -73,6 +73,12 @@ function ChevronRight() {
 const navButtonClass =
   "inline-flex cursor-pointer items-center justify-center rounded border border-light-outline-variant p-1.5 text-light-on-surface-variant transition-colors hover:bg-light-surface-container-low hover:text-light-on-surface";
 
+const selectClass =
+  "cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-lowest px-2 py-1.5 text-[12px] font-medium leading-4 text-light-on-surface outline-none transition-colors focus:border-light-primary focus:ring-1 focus:ring-light-primary";
+
+// Number of years shown on each side of the current year in the year dropdown.
+const YEAR_WINDOW = 5;
+
 export default function BookingCalendar({
   bookings,
   month,
@@ -107,6 +113,31 @@ export default function BookingCalendar({
     month: "long",
     year: "numeric",
   });
+
+  const monthOptions = Array.from({ length: 12 }, (_, index) => ({
+    value: index,
+    label: new Date(2024, index, 1).toLocaleDateString(formatLocale, {
+      month: "long",
+    }),
+  }));
+
+  // Stable baseline window around the current year, widened on demand so the
+  // dropdown always covers any year that actually has bookings (and the year
+  // currently in view) without shifting as the user navigates.
+  const currentYear = Number(todayKey.slice(0, 4));
+  const bookingYears = bookings
+    .flatMap((booking) => [
+      Number(booking.start_date.slice(0, 4)),
+      Number(booking.end_date.slice(0, 4)),
+    ])
+    .filter((value) => Number.isFinite(value));
+
+  const minYear = Math.min(currentYear - YEAR_WINDOW, year, ...bookingYears);
+  const maxYear = Math.max(currentYear + YEAR_WINDOW, year, ...bookingYears);
+  const yearOptions = Array.from(
+    { length: maxYear - minYear + 1 },
+    (_, index) => minYear + index,
+  );
 
   const cells = Array.from({ length: 42 }, (_, index) => {
     const date = new Date(
@@ -147,7 +178,37 @@ export default function BookingCalendar({
           </span>
         </div>
 
-        <div className="flex items-center gap-1.5">
+        <div className="flex flex-wrap items-center gap-1.5">
+          <select
+            aria-label={t("month")}
+            value={monthIndex}
+            onChange={(event) =>
+              onMonthChange(monthKey(year, Number(event.target.value)))
+            }
+            className={selectClass}
+          >
+            {monthOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+
+          <select
+            aria-label={t("year")}
+            value={year}
+            onChange={(event) =>
+              onMonthChange(monthKey(Number(event.target.value), monthIndex))
+            }
+            className={selectClass}
+          >
+            {yearOptions.map((option) => (
+              <option key={option} value={option}>
+                {option}
+              </option>
+            ))}
+          </select>
+
           <button
             type="button"
             aria-label={t("previousMonth")}
