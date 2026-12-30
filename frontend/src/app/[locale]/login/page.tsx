@@ -14,6 +14,12 @@ const DEMO_ACCOUNTS = [
   { label: "roleStaff", email: "staff@atlas.test" },
 ] as const;
 
+const PLATFORM_DEMO_ACCOUNTS = [
+  { label: "roleAdmin", email: "admin@platform.test" },
+  { label: "roleManager", email: "manager@platform.test" },
+  { label: "roleStaff", email: "staff@platform.test" },
+] as const;
+
 const SCHEDULE_PREVIEW = [
   {
     status: "confirmed" as const,
@@ -78,7 +84,14 @@ export default function LoginPage() {
       }
 
       toast.success(t("signedIn"));
-      router.replace("/dashboard");
+
+      // Platform team members run the SaaS console; everyone else lands in
+      // their tenant workspace.
+      const isPlatform =
+        typeof result.user?.platform_role === "string" &&
+        result.user.platform_role !== "";
+
+      router.replace(isPlatform ? "/platform" : "/dashboard");
       router.refresh();
     } catch {
       setError(t("errorNetwork"));
@@ -120,7 +133,11 @@ export default function LoginPage() {
               </p>
             </div>
 
-            <form onSubmit={handleLogin} noValidate className="flex flex-col gap-4">
+            <form
+              onSubmit={handleLogin}
+              noValidate
+              className="flex flex-col gap-4"
+            >
               <div className="flex flex-col gap-1">
                 <label
                   htmlFor="email"
@@ -219,6 +236,21 @@ export default function LoginPage() {
               </span>
               <div className="grid grid-cols-3 gap-2">
                 {DEMO_ACCOUNTS.map((account) => (
+                  <button
+                    key={account.email}
+                    type="button"
+                    onClick={() => selectDemo(account.email)}
+                    className="cursor-pointer rounded border border-light-outline-variant bg-light-surface-container-low px-2.5 py-1.5 text-[11px] font-medium leading-[14px] text-light-on-surface transition-colors hover:bg-light-surface-container"
+                  >
+                    {t(account.label)}
+                  </button>
+                ))}
+              </div>
+              <span className="mt-1 text-[11px] font-medium leading-[14px] text-light-on-surface-variant">
+                {t("demoPlatform")}
+              </span>
+              <div className="grid grid-cols-3 gap-2">
+                {PLATFORM_DEMO_ACCOUNTS.map((account) => (
                   <button
                     key={account.email}
                     type="button"

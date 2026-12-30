@@ -20,6 +20,11 @@ class EnsureUserHasPermission
             return response()->json(['message' => 'Unauthenticated.'], 401);
         }
 
+        // Platform members hold no tenant permissions.
+        if ($user->isPlatformMember()) {
+            return response()->json(['message' => 'Forbidden.'], 403);
+        }
+
         foreach ($permissions as $permission) {
             if (! $user->hasPermission($permission)) {
                 return response()->json(['message' => 'Forbidden.'], 403);

@@ -12,6 +12,8 @@ type ConfirmDialogProps = {
   confirmLabel: string;
   pendingLabel?: string;
   pending?: boolean;
+  /** Overrides the default "delete" wording for non-destructive confirmations. */
+  description?: string;
   onConfirm: () => void;
 };
 
@@ -29,6 +31,7 @@ export default function ConfirmDialog({
   confirmLabel,
   pendingLabel,
   pending = false,
+  description,
   onConfirm,
 }: ConfirmDialogProps) {
   const c = useTranslations("Common");
@@ -43,7 +46,7 @@ export default function ConfirmDialog({
           warning
         </span>
         <p className="text-[13px] leading-[18px] text-light-on-surface-variant">
-          {c("deleteConfirmMessage", { name: subject })}
+          {description ?? c("deleteConfirmMessage", { name: subject })}
         </p>
       </div>
 

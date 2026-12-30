@@ -39,12 +39,38 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/staff", icon: "badge", key: "staff", adminOnly: true },
 ];
 
+// Navigation for the platform's own team — the SaaS console that sits above
+// every tenant workspace.
+const PLATFORM_NAV_ITEMS: NavItem[] = [
+  {
+    href: "/platform",
+    icon: "space_dashboard",
+    key: "platformOverview",
+    permission: "tenants.read",
+  },
+  {
+    href: "/platform/tenants",
+    icon: "apartment",
+    key: "tenants",
+    permission: "tenants.read",
+  },
+  {
+    href: "/platform/team",
+    icon: "badge",
+    key: "platformTeam",
+    permission: "platform_team.read",
+  },
+];
+
 type AppSidebarProps = {
   name: string;
   email: string;
   role: string;
   permissions?: string[];
   tenantName?: string;
+  /** Render the platform console navigation instead of the tenant workspace. */
+  platform?: boolean;
+  platformPermissions?: string[];
 };
 
 export default function AppSidebar({
@@ -53,6 +79,8 @@ export default function AppSidebar({
   role,
   permissions = [],
   tenantName,
+  platform = false,
+  platformPermissions = [],
 }: AppSidebarProps) {
   const t = useTranslations("Nav");
   const tCommon = useTranslations("Common");
@@ -67,22 +95,29 @@ export default function AppSidebar({
     .toUpperCase()
     .slice(0, 2);
 
-  const workspaceName = tenantName ?? tCommon("appName");
+  const homeHref = platform ? "/platform" : "/dashboard";
+  const workspaceName = platform
+    ? tCommon("platformName")
+    : (tenantName ?? tCommon("appName"));
   const workspaceInitial = workspaceName[0]?.toUpperCase() ?? "W";
 
   // Members only see the modules they have read access to; the team entry is
   // reserved for administrators.
-  const navItems = NAV_ITEMS.filter((item) => {
-    if (item.adminOnly) {
-      return role === "admin";
-    }
+  const navItems = (platform ? PLATFORM_NAV_ITEMS : NAV_ITEMS).filter(
+    (item) => {
+      if (item.adminOnly) {
+        return role === "admin";
+      }
 
-    if (item.permission) {
-      return permissions.includes(item.permission);
-    }
+      if (item.permission) {
+        return (platform ? platformPermissions : permissions).includes(
+          item.permission,
+        );
+      }
 
-    return true;
-  });
+      return true;
+    },
+  );
 
   function isActive(href: string) {
     return pathname === href || pathname.startsWith(`${href}/`);
@@ -100,7 +135,7 @@ export default function AppSidebar({
           {/* Brand */}
           <div className="h-14 px-4 flex items-center justify-between border-b border-light-outline-variant">
             <Link
-              href="/dashboard"
+              href={homeHref}
               className="flex items-center gap-2.5 overflow-hidden"
             >
               <BrandLogo size={28} />
@@ -239,7 +274,7 @@ export default function AppSidebar({
             <div className="flex flex-col gap-4">
               <div className="flex items-center justify-between pb-3 border-b border-light-outline-variant">
                 <span className="font-headline text-[14px] font-semibold leading-5 text-light-on-surface">
-                  {tCommon("appName")}
+                  {workspaceName}
                 </span>
                 <button
                   type="button"

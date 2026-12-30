@@ -11,8 +11,18 @@ class TenantScope implements Scope
 {
     public function apply(Builder $builder, Model $model): void
     {
-        if (Auth::check()) {
-            $builder->where($model->getTable().'.tenant_id', Auth::user()->tenant_id);
+        $user = Auth::user();
+
+        if (! $user) {
+            return;
         }
+
+        // Platform members sit above every tenant, so their queries are not
+        // filtered — they manage all workspaces from the platform console.
+        if (method_exists($user, 'isPlatformMember') && $user->isPlatformMember()) {
+            return;
+        }
+
+        $builder->where($model->getTable().'.tenant_id', $user->tenant_id);
     }
 }

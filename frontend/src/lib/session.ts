@@ -24,8 +24,14 @@ export type SessionData = {
     name: string;
     email: string;
     role: string;
-    tenant_id: number | string;
+    tenant_id: number | string | null;
     permissions: string[];
+    /**
+     * Set when the viewer belongs to the platform's own team rather than a
+     * tenant. Platform members run the SaaS console and have no `tenant_id`.
+     */
+    platform_role: string | null;
+    platform_permissions: string[];
   };
 };
 

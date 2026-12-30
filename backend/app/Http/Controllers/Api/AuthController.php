@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Tenant;
 use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -26,31 +27,36 @@ class AuthController extends Controller
             ]);
         }
 
+        // A suspended workspace keeps its data but its members cannot sign in.
+        if ($user->tenant_id && $user->tenant?->status === Tenant::STATUS_SUSPENDED) {
+            throw ValidationException::withMessages([
+                'email' => ['This workspace has been suspended.'],
+            ]);
+        }
+
         return response()->json([
             'token' => $user->createToken('api')->plainTextToken,
-            'user' => [
-                'id' => $user->id,
-                'name' => $user->name,
-                'email' => $user->email,
-                'role' => $user->role,
-                'tenant_id' => $user->tenant_id,
-                'permissions' => $user->effectivePermissions(),
-            ],
+            'user' => $this->serialize($user),
         ]);
     }
 
     public function me(Request $request): JsonResponse
     {
-        $user = $request->user();
+        return response()->json($this->serialize($request->user()));
+    }
 
-        return response()->json([
+    private function serialize(User $user): array
+    {
+        return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role,
             'tenant_id' => $user->tenant_id,
+            'platform_role' => $user->platform_role,
             'permissions' => $user->effectivePermissions(),
-        ]);
+            'platform_permissions' => $user->platformPermissions(),
+        ];
     }
 
     public function logout(Request $request): JsonResponse

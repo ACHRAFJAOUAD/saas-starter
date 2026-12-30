@@ -53,5 +53,9 @@ class DatabaseSeeder extends Seeder
                 'total_price' => 200,
             ]);
         }
+
+        // The platform's own team — they run the SaaS console and are not
+        // attached to any tenant.
+        $this->call(PlatformTeamSeeder::class);
     }
 }

@@ -62,3 +62,30 @@ export function hasPermission(
 ): boolean {
   return permissions?.includes(permission) ?? false;
 }
+
+/**
+ * The platform's own team (the SaaS provider) rather than a tenant. Platform
+ * capabilities are role-based and kept in sync with
+ * `User::PLATFORM_ROLE_PERMISSIONS` on the backend.
+ */
+export const PLATFORM_ROLES = ["admin", "manager", "staff"] as const;
+
+export type PlatformRole = (typeof PLATFORM_ROLES)[number];
+
+export const PLATFORM_PERMISSIONS = [
+  "tenants.read",
+  "tenants.create",
+  "tenants.update",
+  "tenants.delete",
+  "platform_team.read",
+  "platform_team.manage",
+] as const;
+
+export type PlatformPermission = (typeof PLATFORM_PERMISSIONS)[number];
+
+export function hasPlatformPermission(
+  permissions: readonly string[] | undefined,
+  permission: PlatformPermission,
+): boolean {
+  return permissions?.includes(permission) ?? false;
+}
