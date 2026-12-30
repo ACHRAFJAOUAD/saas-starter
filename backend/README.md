@@ -1,6 +1,6 @@
 # SaaS Booking Starter — Backend
 
-Laravel 13 REST API with PostgreSQL and Sanctum token auth for the multi-tenant booking platform. Multi-tenancy is enforced with a global `TenantScope`, so every query is filtered by the authenticated user's `tenant_id`.
+Laravel 13 REST API with PostgreSQL and Sanctum token auth for the multi-tenant booking platform. Multi-tenancy is enforced with a global `TenantScope`, so every query is filtered by the authenticated user's `tenant_id`. The API also backs a **platform console** for the SaaS provider's own team, whose routes live under `/api/platform` and are gated by platform capabilities (`platform:tenants.read/create/update/delete`, `platform:platform_team.read/manage`) instead of a tenant.
 
 ## Prerequisites
 
@@ -48,16 +48,26 @@ Sail runs two services: `laravel.test` (PHP 8.6, exposed on port **80**) and `pg
 
 Password for all accounts: `password`
 
+Workspace members:
+
 | Agency            | Admin            | Manager            | Staff            |
 | ----------------- | ---------------- | ------------------ | ---------------- |
 | Atlas Car Rental  | admin@atlas.test | manager@atlas.test | staff@atlas.test |
 | Sahara Bike Tours | admin@sahara.test | manager@sahara.test | staff@sahara.test |
 
+Platform team (no tenant; run the console):
+
+| Admin               | Manager               | Staff               |
+| ------------------- | --------------------- | ------------------- |
+| admin@platform.test | manager@platform.test | staff@platform.test |
+
 ## API
 
-See the endpoint table and a ready-to-paste `curl` example in the [root README](../README.md#api).
+The API is split into three groups: auth/profile, workspace modules (tenant members), and the platform console (the SaaS provider). See the full endpoint tables and a ready-to-paste `curl` example in the [root README](../README.md#api).
 
 ## Roles
+
+### Workspace roles
 
 | Action                                 | Admin | Manager | Staff |
 | -------------------------------------- | ----- | ------- | ----- |
@@ -66,3 +76,15 @@ See the endpoint table and a ready-to-paste `curl` example in the [root README](
 | Create, edit, delete resources         | yes   | yes     | no    |
 | Edit or delete clients                 | yes   | yes     | no    |
 | Change booking status, delete bookings | yes   | yes     | no    |
+| Manage the workspace team              | yes   | no      | no    |
+
+### Platform roles
+
+| Capability                                 | Admin | Manager | Staff |
+| ------------------------------------------ | ----- | ------- | ----- |
+| View workspaces                            | yes   | yes     | yes   |
+| Create a workspace                         | yes   | yes     | no    |
+| Edit a workspace and add its administrator | yes   | yes     | no    |
+| Delete a workspace                         | yes   | no      | no    |
+| View the platform team                     | yes   | yes     | no    |
+| Manage the platform team                   | yes   | no      | no    |

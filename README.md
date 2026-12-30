@@ -2,7 +2,7 @@
 
 ![CI](https://github.com/ACHRAFJAOUAD/saas-starter/actions/workflows/ci.yml/badge.svg)
 
-A multi-tenant booking management API for small businesses (car rental, bike tours, meeting rooms). Each agency gets a private workspace with its own users, resources, clients and bookings, all in one shared database.
+A multi-tenant SaaS booking platform for small businesses (car rental, bike tours, meeting rooms). Each agency gets a private workspace with its own users, resources, clients and bookings, all in one shared database — while the SaaS owner runs a separate **platform console** to manage every workspace and the platform's own team.
 
 Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)** on the backend, and **Next.js 16** (App Router) with **TypeScript** on the frontend.
 
@@ -18,8 +18,10 @@ Built with **Laravel 13**, **PostgreSQL**, **Sanctum** and **Docker (Sail)** on 
 - **Bookings UI**: create a booking with clear overlap feedback, change its status, and delete it — with role-gated controls and toast notifications
 - **Booking calendar**: a month grid with status-colored chips, today highlight, prev/next/Today navigation, and a List/Calendar toggle that is remembered in the URL
 - **Resources & clients UI**: full CRUD with inline row editing. Resources are managed by admin/manager only; clients can be created by everyone and edited or deleted by admin/manager
+- **Platform console**: a separate `/platform` area for the SaaS provider's own team. They see every workspace with its live counts, create a client company (optionally with its first administrator), add an administrator later to a workspace created without one, suspend or activate a workspace (which blocks its members from signing in), delete a workspace, and manage the platform's own staff. Admin autocomplete menus never expose another workspace's data
+- **Created dates in every table**: workspace, platform-team, member, client and booking tables show when each record was created (`DD/MM/YYYY`)
 - **Localization**: English, French and Arabic (with full RTL support) via `next-intl` and locale-prefixed URLs (`/en`, `/fr`, `/ar`), including a language switcher and locale-aware dates and numbers
-- **Tested**: 14 automated tests on PostgreSQL, run by GitHub Actions on every push
+- **Tested**: 46 automated tests on PostgreSQL, run by GitHub Actions on every push
 
 ## Architecture
 
@@ -56,6 +58,10 @@ erDiagram
 
 ## Roles
 
+There are two separate audiences: **workspace members** (a tenant's own team, who use `/dashboard`) and the **platform team** (the SaaS provider, who use `/platform`). A platform member cannot reach the workspace modules and a workspace member cannot reach the console.
+
+### Workspace roles
+
 | Action                                 | Admin | Manager | Staff |
 | -------------------------------------- | ----- | ------- | ----- |
 | View resources, clients, bookings      | yes   | yes     | yes   |
@@ -63,21 +69,58 @@ erDiagram
 | Create, edit, delete resources         | yes   | yes     | no    |
 | Edit or delete clients                 | yes   | yes     | no    |
 | Change booking status, delete bookings | yes   | yes     | no    |
+| Manage the workspace team              | yes   | no      | no    |
+
+### Platform roles
+
+| Capability                                | Admin | Manager | Staff |
+| ----------------------------------------- | ----- | ------- | ----- |
+| View workspaces                           | yes   | yes     | yes   |
+| Create a workspace                        | yes   | yes     | no    |
+| Edit a workspace and add its administrator| yes   | yes     | no    |
+| Delete a workspace                        | yes   | no      | no    |
+| View the platform team                    | yes   | yes     | no    |
+| Manage the platform team                  | yes   | no      | no    |
 
 ## API
 
-| Method            | Endpoint                      | Access         |
-| ----------------- | ----------------------------- | -------------- |
-| POST              | `/api/login`                | public         |
-| POST              | `/api/logout`               | authenticated  |
-| GET               | `/api/me`                   | authenticated  |
-| GET               | `/api/resources`            | authenticated  |
-| POST, PUT, DELETE | `/api/resources`            | admin, manager |
-| GET, POST         | `/api/clients`              | authenticated  |
-| PUT, DELETE       | `/api/clients/{id}`         | admin, manager |
-| GET, POST         | `/api/bookings`             | authenticated  |
-| PATCH             | `/api/bookings/{id}/status` | admin, manager |
-| DELETE            | `/api/bookings/{id}`        | admin, manager |
+### Auth & profile
+
+| Method   | Endpoint                  | Access        |
+| -------- | ------------------------- | ------------- |
+| POST     | `/api/login`              | public        |
+| POST     | `/api/logout`             | authenticated |
+| GET      | `/api/me`                 | authenticated |
+| GET, PUT | `/api/profile`            | authenticated |
+| PUT      | `/api/profile/password`   | authenticated |
+
+### Workspace modules
+
+| Method            | Endpoint                      | Access           |
+| ----------------- | ----------------------------- | ---------------- |
+| GET               | `/api/dashboard`              | authenticated    |
+| GET               | `/api/resources`              | authenticated    |
+| POST, PUT, DELETE | `/api/resources`              | admin, manager   |
+| GET, POST         | `/api/clients`                | authenticated    |
+| PUT, DELETE       | `/api/clients/{id}`           | admin, manager   |
+| GET, POST         | `/api/bookings`               | authenticated    |
+| PATCH             | `/api/bookings/{id}/status`   | admin, manager   |
+| DELETE            | `/api/bookings/{id}`          | admin, manager   |
+| GET, POST, PUT, DELETE | `/api/users`             | workspace admin  |
+
+### Platform console
+
+| Method            | Endpoint                                     | Capability           |
+| ----------------- | -------------------------------------------- | -------------------- |
+| GET               | `/api/platform/overview`                     | `tenants.read`       |
+| GET               | `/api/platform/tenants`                      | `tenants.read`       |
+| GET               | `/api/platform/tenants/{id}`                 | `tenants.read`       |
+| POST              | `/api/platform/tenants`                      | `tenants.create`     |
+| PUT               | `/api/platform/tenants/{id}`                 | `tenants.update`     |
+| DELETE            | `/api/platform/tenants/{id}`                 | `tenants.delete`     |
+| POST              | `/api/platform/tenants/{id}/administrators`  | `tenants.update`     |
+| GET               | `/api/platform/team`                         | `platform_team.read` |
+| POST, PUT, DELETE | `/api/platform/team`                         | `platform_team.manage` |
 
 ## Run locally
 
@@ -109,10 +152,18 @@ The API runs at `http://localhost`. To start it again later, just run `./vendor/
 
 Password for all accounts: `password`
 
+Workspace members (sign in at `/dashboard`):
+
 | Agency            | Admin             | Manager             | Staff             |
 | ----------------- | ----------------- | ------------------- | ----------------- |
 | Atlas Car Rental  | admin@atlas.test  | manager@atlas.test  | staff@atlas.test  |
 | Sahara Bike Tours | admin@sahara.test | manager@sahara.test | staff@sahara.test |
+
+Platform team (sign in at `/platform`):
+
+| Admin                | Manager                | Staff                |
+| -------------------- | ---------------------- | -------------------- |
+| admin@platform.test  | manager@platform.test  | staff@platform.test  |
 
 ### Try it
 
@@ -154,6 +205,11 @@ Pages shipped so far (each available under `/en`, `/fr` and `/ar`):
 - `/bookings` — create a booking (overlap errors shown inline), change a status, and delete a row (admin/manager only), with a List/Calendar toggle
 - `/resources` — resource CRUD with inline row editing (admin/manager)
 - `/clients` — client CRUD with inline row editing (editing/deleting gated to admin/manager)
+- `/staff` — the workspace team: admins manage members and their permissions
+- `/profile` — each user can update their own name and password (email is read-only)
+- `/platform` — the SaaS owner's console: an overview of every workspace
+- `/platform/tenants` — create and manage workspaces; `/platform/tenants/[id]` shows one workspace's members, clients and bookings and lets you add an administrator
+- `/platform/team` — manage the platform's own staff (admin/manager/staff)
 
 User feedback uses `react-toastify`, mounted once in the root layout; success toasts auto-dismiss and clicking anywhere on the screen dismisses them.
 
@@ -169,7 +225,7 @@ npx tsc --noEmit
 npm run build
 ```
 
-Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, booking overlap, adjacent bookings, cancelled bookings, cross-tenant booking attempts, and the tenant-scoped dashboard statistics.
+Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, booking overlap, adjacent bookings, cancelled bookings, cross-tenant booking attempts, the tenant-scoped dashboard statistics, and the platform console (platform access rules, workspace creation with an admin account, suspension blocking sign-in, and self-account protection).
 
 ## Roadmap
 
@@ -182,6 +238,10 @@ Covered: tenant isolation (read, delete, forced `tenant_id`), role permissions, 
 - [X] Booking calendar view: month grid with status-colored chips and a URL-persisted List/Calendar toggle
 - [X] Secure session handling: the Sanctum token lives in an encrypted, HttpOnly cookie behind a `server-only` API client
 - [X] FR / AR (RTL) / EN localization with locale-prefixed URLs and a language switcher
+- [X] Workspace profile and team pages (self-service profile, admin-managed members and permissions)
+- [X] Platform console: workspaces CRUD, workspace detail with client/booking tables, and platform team management
+- [X] Create a workspace with or without its administrator, and add an administrator later from the workspace edit dialog
+- [X] Created-date columns across the console and workspace tables
 
 ### Next
 
